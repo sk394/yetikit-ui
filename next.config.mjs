@@ -9,6 +9,9 @@ const config = {
   outputFileTracingIncludes: {
     '/*': ['./registry/**/*', './registry.json'],
   },
+  experimental: {
+    agentUpgrade: 'security',
+  },
 };
 
 export default withMDX(config);
