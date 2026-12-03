@@ -1,0 +1,199 @@
+---
+title: Optimized Image
+description: A drop-in <img> that serves AVIF, then WebP, then JPEG, rewrites URLs to imgproxy with a responsive srcset, and reserves its box so nothing jumps.
+---
+
+<ComponentPreview name="optimized-image-demo" description="Each version of the image has its format printed on it. Switch to “No AVIF” or “JPEG only” to simulate files that were never generated and watch the browser fall through to the next format." />
+
+## Installation
+
+<ComponentInstall name="optimized-image" />
+
+## Usage
+
+```tsx
+import { OptimizedImage } from '@/components/ui/optimized-image';
+```
+
+```tsx
+{/* Fixed size: 1x and 2x candidates. */}
+<OptimizedImage src="/photos/yeti.jpg" alt="A yeti on a ridge" width={640} height={400} />
+
+{/* Responsive: w descriptors across DEFAULT_WIDTHS, picked using sizes. */}
+<OptimizedImage
+  src="https://cdn.example.com/hero.jpg"
+  alt="Snowy peaks at dawn"
+  width={1600}
+  height={900}
+  sizes="(min-width: 1024px) 50vw, 100vw"
+  priority
+  placeholder="blur"
+/>
+
+{/* Cover a positioned parent. */}
+<div className="relative h-64">
+  <OptimizedImage src="/photos/yeti.jpg" alt="" fill sizes="100vw" className="object-cover" />
+</div>
+```
+
+## Two modes
+
+### With imgproxy
+
+Set a base URL once and every source becomes an [imgproxy](https://imgproxy.net) URL that resizes and
+converts on the fly. Each `<source>` asks for its own format with imgproxy's `@avif` / `@webp` / `@jpg`
+suffix:
+
+```txt
+https://img.example.com/insecure/rs:fill:640:400/q:75/plain/https%3A%2F%2Fexample.com%2Fphotos%2Fyeti.jpg@avif
+```
+
+Configure it one of three ways. A prop beats the provider, which beats the environment variable:
+
+```bash title=".env"
+NEXT_PUBLIC_IMGPROXY_URL=https://img.example.com
+```
+
+```tsx
+import { ImgproxyProvider } from '@/components/ui/optimized-image';
+
+<ImgproxyProvider baseUrl="https://img.example.com" sourceBaseUrl="https://example.com">
+  {children}
+</ImgproxyProvider>
+
+<OptimizedImage imgproxy={{ baseUrl: 'https://img.example.com' }} … />
+```
+
+imgproxy fetches the original itself, so it needs an absolute URL. Relative paths like `/photos/a.jpg`
+are joined to `sourceBaseUrl`. Without `sourceBaseUrl`, relative paths quietly use static mode instead.
+
+`imgproxyUrl(config, src, options)` is exported too, for CSS backgrounds, Open Graph images, or anything
+that isn't an `<img>`.
+
+### Without imgproxy
+
+The sources point at sibling files with the extension swapped. Generate them at build time (with
+`sharp`, `squoosh`, `ffmpeg` or your CDN), and the browser does the rest:
+
+```txt
+public/photos/yeti.avif   ← chosen by browsers that decode AVIF
+public/photos/yeti.webp   ← otherwise this, if WebP is supported
+public/photos/yeti.jpg    ← the src you pass; every browser can show it
+```
+
+```html
+<picture>
+  <source type="image/avif" srcset="/photos/yeti.avif">
+  <source type="image/webp" srcset="/photos/yeti.webp">
+  <img src="/photos/yeti.jpg" alt="A yeti on a ridge" width="640" height="400" loading="lazy" decoding="async">
+</picture>
+```
+
+Files named differently, or in several widths? Pass `getStaticSrc`:
+
+```tsx
+<OptimizedImage
+  src="/photos/yeti.jpg"
+  alt="A yeti on a ridge"
+  width={1600}
+  height={1000}
+  sizes="100vw"
+  widths={[640, 1280, 1600]}
+  getStaticSrc={({ src, format, width }) => src.replace(/\.jpg$/, `-${width}.${format}`)}
+/>
+```
+
+## How it works
+
+**Format negotiation.** The browser reads the `<source>`s top to bottom and takes the first `type` it
+can decode, so AVIF goes first, WebP second, and the `<img>` is the JPEG every browser understands.
+PNG sources keep PNG as their fallback so transparency survives.
+
+**Missing files.** The browser picks a `<source>` by format support alone. It never checks the file
+exists, so a missing `.avif` would normally show a broken image. When the chosen file fails, the
+component removes that `<source>` and the browser falls through to the next one. An error that happens
+before hydration is caught too.
+
+**Responsive srcset.** With `sizes`, every format gets `w` descriptors across `widths` and the browser
+downloads the smallest one that fills the slot at the screen's pixel density. Without `sizes` but with a
+fixed `width`, you get `1x` and `2x`. Through imgproxy, `width` and `height` set the crop ratio, so
+every candidate has the same shape.
+
+**Layout-shift protection.** `width` and `height` are written to the `<img>` and as a CSS
+`aspect-ratio` with `height: auto`. The browser reserves the right-shaped box before a byte arrives, so
+the text underneath stays put even when the image is scaled to its container. `fill` covers a positioned
+parent instead. `placeholder="blur"` paints a 24px blurred preview (your `blurDataURL`, or one imgproxy
+makes) until the image loads.
+
+**Loading.** Images are `loading="lazy"` and `decoding="async"` by default. `priority` switches to
+eager loading with `fetchpriority="high"`. Use it for the largest image above the fold.
+
+SVG, GIF, `data:` and `blob:` sources render as a plain `<img>`, and so does anything with
+`unoptimized`.
+
+## Signed URLs
+
+Production imgproxy should run with `IMGPROXY_KEY` and `IMGPROXY_SALT`. **Never ship the key to the
+browser.** Signing has to happen on the server. A `sign` function can only be passed from a client
+component, so sign inside a Route Handler and pass the result down, or build the URLs on the server
+with `imgproxyUrl`:
+
+```ts title="lib/imgproxy-sign.ts"
+import 'server-only';
+import { createHmac } from 'node:crypto';
+
+const key = Buffer.from(process.env.IMGPROXY_KEY!, 'hex');
+const salt = Buffer.from(process.env.IMGPROXY_SALT!, 'hex');
+
+export function sign(path: string) {
+  return createHmac('sha256', key).update(salt).update(path).digest('base64url');
+}
+```
+
+Without a `sign` function, URLs use `insecure` as the signature segment, which works only when
+imgproxy has no key set.
+
+## When to use it
+
+- **Content images**: product shots, article photos, avatars, anything from a CMS or user uploads
+  where you don't control the original size or format.
+- **Hero and LCP images**: with `priority` and a correct `sizes`, they arrive fast and in the
+  smallest format the browser supports.
+- **Apps without a framework image pipeline**: Vite, Remix, static sites, or Next.js deployed
+  somewhere other than Vercel, where you'd rather run imgproxy than pay for an image CDN.
+
+## When not to use it
+
+- **Icons and logos**: use SVG.
+- **Decorative backgrounds**: use CSS `image-set()`, with URLs from `imgproxyUrl`.
+- **Already optimized by your framework**: if `next/image` with a loader already does the job, you
+  don't need both.
+
+## Props
+
+<TypeTable
+  type={{
+    src: { description: 'Original image URL. Absolute, or relative with sourceBaseUrl for imgproxy.', type: 'string', required: true },
+    alt: { description: 'Alternative text. Use "" for decorative images.', type: 'string', required: true },
+    width: { description: 'Width in px. With height, reserves the box and sets the crop ratio.', type: 'number' },
+    height: { description: 'Height in px.', type: 'number' },
+    fill: { description: 'Cover the nearest positioned parent instead of reserving a box.', type: 'boolean', default: 'false' },
+    sizes: { description: 'Rendered width, e.g. "(min-width: 1024px) 50vw, 100vw". Switches to w descriptors.', type: 'string', default: "'100vw' when fill or no width" },
+    widths: { description: 'Candidate widths for w descriptors.', type: 'number[]', default: '[320, 480, 640, 768, 1024, 1280, 1536, 1920, 2560]' },
+    formats: { description: 'Modern formats offered as <source>s, best first.', type: "('avif' | 'webp')[]", default: "['avif', 'webp']" },
+    fallbackFormat: { description: 'imgproxy format for the <img>. Defaults to png for .png sources.', type: "'jpg' | 'png'", default: "'jpg'" },
+    quality: { description: 'imgproxy quality, 1–100.', type: 'number', default: '75' },
+    resize: { description: 'imgproxy resize type.', type: "'fit' | 'fill' | 'fill-down' | 'force' | 'auto'", default: "'fill' with width + height, else 'fit'" },
+    gravity: { description: 'imgproxy gravity, e.g. "sm" for smart crop.', type: 'string' },
+    priority: { description: 'Eager load with fetchpriority="high". For the LCP image.', type: 'boolean', default: 'false' },
+    loading: { description: 'Override the loading attribute.', type: "'lazy' | 'eager'", default: "'lazy'" },
+    placeholder: { description: 'Paint a blurred preview until the image loads.', type: "'empty' | 'blur'", default: "'empty'" },
+    blurDataURL: { description: 'Preview for placeholder="blur". Generated by imgproxy when omitted.', type: 'string' },
+    imgproxy: { description: 'Per-image config, or false to never use imgproxy.', type: 'Partial<ImgproxyConfig> | false' },
+    getStaticSrc: { description: 'Static mode: map src, format and width to a file URL.', type: '({ src, format, width }) => string', default: 'swap extension' },
+    unoptimized: { description: 'Render a plain <img>.', type: 'boolean', default: 'false' },
+    pictureClassName: { description: 'Classes for the <picture>. className goes on the <img>.', type: 'string' },
+  }}
+/>
+
+All other props go to the `<img>`.

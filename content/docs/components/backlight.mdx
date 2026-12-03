@@ -1,0 +1,131 @@
+---
+title: Backlight
+description: An ambient glow in an element's own colours, like YouTube's ambient mode. Works on video, images, background images and any DOM, with no canvas and no JavaScript.
+---
+
+<ComponentPreview name="backlight-demo" description="Switch between a playing video, an image, a background image and plain DOM. The glow follows the video frame by frame. Push saturate up and turn the hue to see how far it goes." />
+
+## Installation
+
+<ComponentInstall name="backlight" />
+
+## Usage
+
+```tsx
+import { Backlight } from '@/components/ui/backlight';
+```
+
+```tsx
+{/* Any element: video, img, canvas, a chart… */}
+<Backlight>
+  <video src="/trailer.webm" autoPlay muted loop playsInline className="rounded-xl" />
+</Backlight>
+
+<Backlight blur={30} saturate={5}>
+  <img src="/cover.jpg" alt="Album cover" className="size-52 rounded-lg" />
+</Backlight>
+
+{/* A background image: pass src. With no children, it renders the image as a cover background. */}
+<Backlight src="/cover.jpg" className="aspect-square w-64 rounded-2xl" />
+```
+
+The glow paints outside the element's box. Leave space around it, and keep `overflow: hidden` off its
+parents, or the glow will be cut off.
+
+## Two techniques
+
+### Any element: an SVG filter
+
+CSS `filter` can point at an SVG filter with `url(#id)`, and that filter can run on any HTML element.
+The component renders a tiny `<svg>` with the filter and puts `filter: url(#…)` on the wrapper:
+
+```html
+<filter id="backlight" x="-50%" y="-50%" width="200%" height="200%">
+  <feMorphology in="SourceGraphic" operator="dilate" radius="8" result="spread" />
+  <feGaussianBlur in="spread" stdDeviation="40" result="blur" />
+  <feColorMatrix in="blur" type="saturate" values="3" result="glow" />
+  <feComposite in="SourceGraphic" in2="glow" operator="over" />
+</filter>
+```
+
+1. **Spread.** `feMorphology dilate` grows the colours outward before blurring, so the glow reaches
+   further. It does the job of `scale(2)` in the background-image version.
+2. **Blur.** `feGaussianBlur` smears the element's own pixels: 10 is tight, 40 or more is a wide
+   haze.
+3. **Saturate.** `feColorMatrix type="saturate"` boosts the colours: 5 looks good, 10 is extreme.
+   Hue rotation and brightness come next.
+4. **Composite.** `feComposite operator="over"` paints the sharp `SourceGraphic` back on top, so only
+   the glow is blurred.
+
+The filter region is stretched to 200% of the element so the glow can spill past its edges. The browser
+runs the filter on every frame it paints, so a playing video's glow keeps pace with it without any
+JavaScript.
+
+### Background images: the pseudo-element trick
+
+With `src`, the element and its `::before` share one `background-image` through a custom property.
+`::before` sits behind, is pushed out by `spread`, and is blurred and saturated with plain CSS filters:
+
+```css
+.backlight {
+  position: relative;
+  isolation: isolate;
+  --backlight-image: url(cover.jpg);
+}
+.backlight::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  background: var(--backlight-image) center / cover;
+  filter: blur(40px) saturate(3);
+}
+```
+
+`isolation: isolate` keeps the `z-index: -1` glow behind the element but in front of any background
+behind it. This technique only works with image URLs, but it's the cheapest one and works in every
+browser.
+
+To put your own content on top, render your children and paint the image with the same custom
+property:
+
+```tsx
+<Backlight src="/cover.jpg" className="flex aspect-[4/3] w-72 items-end rounded-2xl p-4">
+  <span className="absolute inset-0 rounded-[inherit] bg-(image:--backlight-image) bg-cover" />
+  <span className="relative">Now playing</span>
+</Backlight>
+```
+
+## Tips
+
+- **Dark backgrounds.** The glow is light, so it shows best on a dark surface, like YouTube's theatre
+  mode. On white it shows as a soft colour tint.
+- **Complementary colours.** A `hueRotate` of 90–180° gives a glow in colours that go with the
+  element's own, which works well behind logos.
+- **Cost.** A large blur on a large playing video is the most expensive case. If you see dropped
+  frames, lower `blur` and `spread` first.
+- **Turning it off.** `disabled` removes the glow and keeps the layout, for example for an "Ambient
+  mode" toggle.
+
+## Browser support
+
+The image technique uses ordinary CSS filters and works everywhere. The SVG filter technique was tested
+in Chrome. Safari's support for SVG filters on HTML content, particularly `<video>`, has historically
+been patchy, so check it there. If it fails, use `src` with a poster image instead.
+
+## Props
+
+<TypeTable
+  type={{
+    src: { description: 'Image URL. Switches to the background-image technique.', type: 'string' },
+    blur: { description: 'How soft and wide the glow is, in px.', type: 'number', default: '40' },
+    saturate: { description: 'Saturation multiplier for the glow.', type: 'number', default: '3' },
+    spread: { description: 'Push the glow out past the edges, in px.', type: 'number', default: '8' },
+    brightness: { description: 'Brightness multiplier for the glow.', type: 'number', default: '1' },
+    hueRotate: { description: "Rotate the glow's hues, in degrees.", type: 'number', default: '0' },
+    opacity: { description: 'Strength of the glow, 0–1.', type: 'number', default: '1' },
+    disabled: { description: 'Turn the glow off without changing layout.', type: 'boolean', default: 'false' },
+  }}
+/>
+
+All other props go to the wrapping `<div>`.

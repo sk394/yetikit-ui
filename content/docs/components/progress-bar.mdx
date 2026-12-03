@@ -1,0 +1,87 @@
+---
+title: Progress Bar
+description: A native <progress> element styled with Tailwind. CSS transitions on value changes, plus indeterminate and striped animations.
+---
+
+<ComponentPreview name="progress-bar-demo" description="The upload bar eases between values with a CSS transition. Leave out value for an indeterminate bar." />
+
+## Installation
+
+<ComponentInstall name="progress-bar" />
+
+Installing also adds three small `@keyframes` (`bar-fill`, `bar-indeterminate`, `bar-stripes`) to your CSS file.
+
+## Usage
+
+```tsx
+import { ProgressBar } from '@/components/ui/progress-bar';
+```
+
+```tsx
+<label htmlFor="upload">Uploading</label>
+<ProgressBar id="upload" value={40} />
+
+<ProgressBar aria-label="Loading" />                 {/* indeterminate */}
+<ProgressBar aria-label="Syncing" value={64} striped />
+<ProgressBar aria-label="Saved" value={80} className="text-emerald-500" />
+```
+
+The fill uses `currentColor`, so any `text-*` class sets its colour.
+
+## Why `<progress>`
+
+The usual progress bar is two `div`s and a `role="progressbar"` with `aria-valuenow`, `aria-valuemin` and
+`aria-valuemax` kept in sync by hand. `<progress>` already is a progressbar: screen readers announce
+its value, it works without JavaScript, and a `<label for>` names it. Leaving out `value` makes it
+indeterminate, which CSS matches with `:indeterminate`.
+
+## How it works
+
+Browsers draw the bar with vendor pseudo-elements, so the component only styles those:
+
+```css
+progress {
+  appearance: none;
+  background: var(--secondary);           /* the element is the track */
+  border-radius: 9999px;
+  color: var(--primary);
+}
+progress::-webkit-progress-bar { background: transparent; }
+
+/* The fill. Chromium / Safari set its width from `value`, so a transition animates every change. */
+progress::-webkit-progress-value,
+progress::-moz-progress-bar {
+  background: currentColor;
+  transition: width 500ms ease-out;
+  transform-origin: left;
+  animation: bar-fill 700ms ease-out;    /* grows in from scaleX(0) on first paint */
+}
+
+/* No value: a highlight slides across the track. */
+progress:indeterminate {
+  background-image: linear-gradient(currentColor 0 0);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: bar-indeterminate 1.4s ease-in-out infinite;
+}
+
+@keyframes bar-fill { from { transform: scaleX(0); } }
+@keyframes bar-indeterminate { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes bar-stripes { to { background-position: 1rem 0; } }
+```
+
+Every animation turns off under `prefers-reduced-motion`. Firefox doesn't transition the fill's width,
+so value changes jump there; the grow-in, stripes and indeterminate animations work everywhere.
+
+## Props
+
+<TypeTable
+  type={{
+    value: { description: 'Current value from 0 to `max`. Leave it out for an indeterminate bar.', type: 'number | null' },
+    max: { description: 'The value that means complete.', type: 'number', default: '100' },
+    size: { description: 'Bar height.', type: "'sm' | 'default' | 'lg'", default: "'default'" },
+    striped: { description: 'Scroll diagonal stripes along the fill.', type: 'boolean', default: 'false' },
+  }}
+/>
+
+All other props are forwarded to the `<progress>` element.

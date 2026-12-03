@@ -1,0 +1,139 @@
+---
+title: Material Symbol
+description: Icons from the Material Symbols variable font. One glyph animates from outline to solid by transitioning the FILL axis. No SVG sprites.
+---
+
+<ComponentPreview name="material-symbol-demo" description="Tap the icons. The outline thickens every frame until it's solid: one glyph, one property." />
+
+## Installation
+
+<ComponentInstall name="material-symbol" />
+
+No npm dependencies. The icons come from [Material Symbols](https://fonts.google.com/icons), Google's
+open-source (Apache 2.0) icon font.
+
+### Load the font
+
+Render `MaterialSymbolsFont` once, anywhere (your root layout is a good spot), with the icons you use.
+React moves the stylesheet into `<head>` and loads it once.
+
+```tsx
+import { MaterialSymbolsFont } from '@/components/ui/material-symbol';
+
+<MaterialSymbolsFont icons={['favorite', 'bookmark', 'home', 'search']} />
+```
+
+Listing the icons matters: Google Fonts then sends only those glyphs. Six icons with every axis is about
+**4 KB**; the full variable font is over a megabyte. Leave `icons` out only while prototyping.
+
+## Usage
+
+```tsx
+import { MaterialSymbol, MaterialSymbolToggle } from '@/components/ui/material-symbol';
+```
+
+```tsx
+{/* A like button: fills in and turns rose when pressed. */}
+<MaterialSymbolToggle icon="favorite" label="Like" className="aria-pressed:text-rose-500" />
+
+{/* A plain icon. It fills in on its own inside a control that's switched on. */}
+<a href="/" aria-current="page">
+  <MaterialSymbol name="home" /> Home
+</a>
+
+{/* Or set the axes yourself. */}
+<MaterialSymbol name="star" fill weight={600} className="text-4xl" />
+```
+
+Size icons with `text-*` classes (they're text, so `font-size` is their size) and colour them with
+`text-*` colours.
+
+## How it works
+
+Everyone assumes the outline heart and the solid heart are two icons. In Material Symbols they're one
+glyph and one number. It's a **variable font**, and one of its axes is literally called `FILL`: `0` is the
+outline, `1` is solid. The icon itself is just text; the font's ligatures turn the word `favorite` into a
+heart.
+
+```html
+<button aria-pressed="false">
+  <span class="ms">favorite</span>
+</button>
+```
+
+```css
+.ms {
+  font-family: 'Material Symbols Rounded';
+  font-size: 24px;
+  font-variation-settings: 'FILL' 0, 'wght' 400;
+  transition: font-variation-settings 0.35s;
+}
+
+[aria-pressed='true'] .ms {
+  font-variation-settings: 'FILL' 1, 'wght' 500;
+}
+```
+
+Add a transition and the browser animates the axis: the outline gets thicker every frame until it's solid.
+One font, one property, and every icon in your app can do it.
+
+The component keeps each axis in a CSS variable (`--ms-fill`, `--ms-wght`, `--ms-grad`, `--ms-opsz`), so
+different states can change one axis without repeating the others. It fills in when any ancestor is
+`aria-pressed`, `aria-checked` or `aria-selected` set to true, has `aria-current="page"`, or has
+`data-pressed` (what Base UI's Toggle sets), using Tailwind's `in-*` variants. It also gets a touch heavier
+while its button or link is hovered.
+
+### The axes
+
+<ComponentPreview name="material-symbol-axes-demo" description="Drag the axes. FILL fills inward from the outline; opsz makes details finer at large sizes." />
+
+| Axis | Range | What it does | Prop |
+| --- | --- | --- | --- |
+| `FILL` | 0 to 1 | Outline to solid | `fill` |
+| `wght` | 100 to 700 | Stroke weight | `weight` |
+| `GRAD` | -50 to 200 | Fine weight tweak that doesn't change the icon's size. Lower it for light icons on dark backgrounds. | `grade` |
+| `opsz` | 20 to 48 | Optical size: sturdier details when small, finer when large. Match it to the size in px. | `opticalSize` |
+
+Props are applied as inline custom properties, so they always win over the state-based classes.
+
+## Props
+
+### MaterialSymbol
+
+<TypeTable
+  type={{
+    name: { description: 'Icon name, e.g. `favorite` or `thumb_up`. Browse them at fonts.google.com/icons.', type: 'string', required: true },
+    variant: { description: 'Icon style. Must match the font you load.', type: "'outlined' | 'rounded' | 'sharp'", default: "'rounded'" },
+    fill: { description: 'Force solid or outline. By default it follows the surrounding control.', type: 'boolean' },
+    weight: { description: 'Stroke weight, 100 to 700.', type: 'number', default: '400' },
+    grade: { description: 'Grade, -50 to 200.', type: 'number', default: '0' },
+    opticalSize: { description: 'Optical size, 20 to 48.', type: 'number', default: '24' },
+  }}
+/>
+
+The icon is `aria-hidden`: give its button or link the accessible name.
+
+### MaterialSymbolToggle
+
+<TypeTable
+  type={{
+    icon: { description: 'Icon name.', type: 'string', required: true },
+    label: { description: 'Accessible name, e.g. "Like".', type: 'string', required: true },
+    pressed: { description: 'Pressed state (controlled).', type: 'boolean' },
+    defaultPressed: { description: 'Initial pressed state (uncontrolled).', type: 'boolean', default: 'false' },
+    onPressedChange: { description: 'Called with the new state.', type: '(pressed: boolean) => void' },
+    variant: { description: 'Icon style.', type: "'outlined' | 'rounded' | 'sharp'", default: "'rounded'" },
+    iconClassName: { description: 'Classes for the icon.', type: 'string' },
+  }}
+/>
+
+### MaterialSymbolsFont
+
+<TypeTable
+  type={{
+    icons: { description: 'The icon names you use. Only these glyphs are downloaded.', type: 'string[]' },
+    variant: { description: 'Which style to load.', type: "'outlined' | 'rounded' | 'sharp'", default: "'rounded'" },
+  }}
+/>
+
+`materialSymbolsHref({ variant, icons })` returns the same URL if you'd rather add the `<link>` yourself.

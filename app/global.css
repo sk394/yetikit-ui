@@ -10,6 +10,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Docs sidebar: no vertical rail under folders (e.g. Components), and no active tick on it. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is([data-open], [data-closed], [data-active])::before {
+  content: none;
+}
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
@@ -142,4 +146,96 @@ html > body[data-scroll-locked] {
 .preview-backdrop {
   background-image: radial-gradient(color-mix(in oklch, var(--foreground) 12%, transparent) 1px, transparent 1px);
   background-size: 16px 16px;
+}
+
+/* Keyframes for the progress-bar and meter-bar registry items (shipped via each item's `css`). */
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes bar-indeterminate {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+@keyframes bar-stripes {
+  to {
+    background-position: 1rem 0;
+  }
+}
+
+/* Scroll-driven focus for snap-carousel's `centerFocus` (shipped via the item's `css`). */
+@keyframes snap-focus {
+  0%,
+  100% {
+    scale: 0.8;
+    opacity: 0.5;
+  }
+  50% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+/* Spin for the voice-orb registry item (shipped via the item's `css`). */
+@keyframes orb-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Frame-by-frame slide for the sprite registry item (shipped via the item's `css`). */
+@keyframes sprite-run {
+  to {
+    background-position-x: calc(var(--sprite-w) * var(--sprite-frames) * -1);
+  }
+}
+
+/* Scroll-driven collapse for the collapsing-header registry item (shipped via the item's `css`). */
+@keyframes header-collapse {
+  to {
+    height: var(--header-collapsed);
+    padding-bottom: 0.75rem;
+    box-shadow: 0 1px 0 0 var(--border);
+  }
+}
+@keyframes header-title-collapse {
+  to {
+    font-size: var(--header-title-collapsed);
+  }
+}
+@keyframes header-fade-out {
+  to {
+    opacity: 0;
+    max-height: 0;
+  }
+}
+
+/* Entrance for the stagger registry item (shipped via the item's `css`). Effects set the starting pose. */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    translate: var(--stagger-x, 0) var(--stagger-y, 0);
+    scale: var(--stagger-scale, 1);
+    filter: blur(var(--stagger-blur, 0));
+  }
+}
+
+/* Speed switch + drift for the ambient-backdrop registry item (shipped via the item's `css`).
+   Registering --ab-fast lets it take a delayed transition, which is what holds the boost. */
+@property --ab-fast {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes ambient-drift {
+  to {
+    translate: var(--ab-x) var(--ab-y);
+    rotate: var(--ab-rotate);
+    scale: var(--ab-scale);
+  }
 }

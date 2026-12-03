@@ -1,0 +1,136 @@
+---
+title: Collapsing Header
+description: A large app bar that shrinks to a compact one as you scroll, driven by a CSS scroll timeline. No scroll listener.
+---
+
+<ComponentPreview name="collapsing-header-demo" description="Scroll the inbox: the header collapses over the first 100px. Scroll back up and it expands." />
+
+## Installation
+
+<ComponentInstall name="collapsing-header" />
+
+Installing also adds the `header-collapse`, `header-title-collapse` and `header-fade-out` `@keyframes`
+to your CSS file.
+
+## Usage
+
+```tsx
+import {
+  CollapsingHeader,
+  CollapsingHeaderDescription,
+  CollapsingHeaderTitle,
+} from '@/components/ui/collapsing-header';
+```
+
+```tsx
+{/* Follows the page scroll (the nearest scroller). */}
+<CollapsingHeader>
+  <CollapsingHeaderTitle>Inbox</CollapsingHeaderTitle>
+  <CollapsingHeaderDescription>16 unread</CollapsingHeaderDescription>
+</CollapsingHeader>
+
+{/* Follows a named scroller, with custom sizes. */}
+<div className="h-96 overflow-y-auto [scroll-timeline-name:--page]">
+  <CollapsingHeader timeline="--page" expandedHeight={200} collapsedHeight={56} range={150}>
+    <CollapsingHeaderTitle>Settings</CollapsingHeaderTitle>
+  </CollapsingHeader>
+  {/* …content… */}
+</div>
+```
+
+It's a server component: no `'use client'`, no state, nothing to hydrate.
+
+## How it works
+
+Gmail's header shrinks as you scroll, and the usual way to build that is a JavaScript scroll listener
+that toggles a class. CSS can now read the scrollbar directly.
+
+The header is `position: sticky` with its expanded height. The keyframe holds the **collapsed** state
+(64px tall, a 22px title). Instead of a duration, the animation gets a **timeline**: the scroll position.
+`animation-range: 0 100px` maps 0px scrolled to the first frame and 100px to the last. So the
+animation isn't on a clock, it's on the scrollbar. Scroll 50px and the header is halfway collapsed.
+Scroll back and it expands.
+
+```css
+.scroller {
+  overflow-y: auto;
+  scroll-timeline-name: --page;   /* optional: name the timeline */
+}
+
+.appbar {
+  position: sticky;
+  top: 0;
+  height: 152px;
+  display: grid;
+  align-content: end;             /* content sits on the bottom edge as it shrinks */
+  padding: 0 1rem 1rem;
+
+  animation: header-collapse linear both;
+  animation-timeline: --page;     /* or scroll(): the nearest scroller */
+  animation-range: 0 100px;
+}
+
+.appbar h1 {
+  font-size: 32px;
+  animation: header-title-collapse linear both;
+  animation-timeline: --page;
+  animation-range: 0 100px;
+}
+
+@keyframes header-collapse       { to { height: 64px; padding-bottom: 0.75rem; } }
+@keyframes header-title-collapse { to { font-size: 22px; } }
+```
+
+Two details matter:
+
+- **Order of `animation` and `animation-timeline`.** The `animation` shorthand resets
+  `animation-timeline`, so the timeline must come after it. The component uses longhands only, so the
+  order can't go wrong.
+- **Unsupported browsers.** With no timeline, an animation that has no duration jumps straight to its
+  last frame, which would leave the header permanently collapsed. Everything is wrapped in
+  `@supports (animation-timeline: scroll())`, so older browsers get a normal sticky header that stays
+  expanded.
+
+There's no listener and no JavaScript on the main thread. The browser drives the animation from
+scroll position itself. Note that `height` and `font-size` still cause layout on each frame, so for
+very heavy pages, a version that animates only `transform` and `opacity` is cheaper still.
+
+## When to use it
+
+- **App-like screens with one main list**: an inbox, a feed, settings or a contacts page, where a big
+  title helps orientation at the top and the space is better used by content once you scroll.
+- **Mobile layouts**, where a 152px header costs a lot of screen.
+- **Server-rendered pages** that want this effect without shipping a client component.
+
+## When not to use it
+
+- **Short pages** that barely scroll: the header never gets to collapse, so just use a fixed size.
+- **Headers with a lot of navigation or controls**: collapsing hides or crowds them. Use a regular
+  sticky header, or one that hides on scroll down.
+- **When you need to react in JavaScript** (load data, change ARIA state, track analytics when it
+  collapses). The CSS timeline has no events, so use an `IntersectionObserver` on a sentinel instead.
+- **Several nested scrollers** where it's unclear which one should drive the header. Name the right
+  one with `scroll-timeline-name` and pass it as `timeline`, or keep the header outside them.
+
+## Props
+
+### CollapsingHeader
+
+<TypeTable
+  type={{
+    expandedHeight: { description: 'Height at the top of the scroll, in px.', type: 'number', default: '152' },
+    collapsedHeight: { description: 'Height once collapsed, in px.', type: 'number', default: '64' },
+    range: { description: 'Pixels of scrolling from expanded to collapsed.', type: 'number', default: '100' },
+    titleSize: { description: 'Title size at the top, in px.', type: 'number', default: '32' },
+    collapsedTitleSize: { description: 'Title size once collapsed, in px.', type: 'number', default: '22' },
+    timeline: { description: "Which scrollbar drives it: 'scroll()' for the nearest scroller, or a name such as '--page'.", type: 'string', default: "'scroll()'" },
+  }}
+/>
+
+All other props are forwarded to the `<header>`.
+
+### CollapsingHeaderTitle and CollapsingHeaderDescription
+
+`CollapsingHeaderTitle` renders an `<h1>` whose size follows the header's timeline.
+`CollapsingHeaderDescription` renders one truncated line that fades out and folds away as the header
+collapses. Both forward their props.

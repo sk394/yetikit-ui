@@ -1,5 +1,13 @@
 {
   "title": "Docs",
   "root": true,
-  "pages": ["index", "installation", "adding-components", "---Library---", "components"]
+  "pages": [
+    "index",
+    "installation",
+    "adding-components",
+    "---Library---",
+    "components",
+    "---Learn---",
+    "...learn"
+  ]
 }

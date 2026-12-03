@@ -7,6 +7,7 @@ import { ComponentInstall } from '@/components/component-install';
 import { ComponentPreview } from '@/components/component-preview';
 import { ComponentSource } from '@/components/component-source';
 import { ComponentsList } from '@/components/components-list';
+import { UnitPicker, UnitsFontSizeLab, UnitsNestingLab, UnitsRule, UnitsWidthLab } from '@/components/learn/css-units';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -22,6 +23,12 @@ export function getMDXComponents(components?: MDXComponents) {
     ComponentSource,
     ComponentInstall,
     ComponentsList,
+    // Learn: CSS units
+    UnitsWidthLab,
+    UnitsNestingLab,
+    UnitsFontSizeLab,
+    UnitsRule,
+    UnitPicker,
     ...components,
   } satisfies MDXComponents;
 }

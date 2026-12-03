@@ -1,0 +1,120 @@
+---
+title: Premium Button
+description: The shadcn button lit from above. Four box shadows (two of them are really light), a gentle gradient, and a press that flips the light.
+---
+
+<ComponentPreview name="premium-button-demo" description="Same colour, same radius: the only difference is light. Turn each layer off to see what it does, and press and hold to watch the light flip." />
+
+## Installation
+
+<ComponentInstall name="premium-button" />
+
+## Usage
+
+```tsx
+import { PremiumButton } from '@/components/ui/premium-button';
+```
+
+```tsx
+<PremiumButton variant="brand" size="xl">
+  Get started <ArrowRight data-icon="inline-end" />
+</PremiumButton>
+
+{/* Any colour: the highlight, shadows and glow are all derived from it. */}
+<PremiumButton tone="var(--color-emerald-600)">Publish</PremiumButton>
+<PremiumButton tone="oklch(0.88 0.17 95)" toneForeground="oklch(0.3 0.06 80)">Upgrade</PremiumButton>
+```
+
+It's the shadcn (Base UI) `Button` with the same props, sizes (plus `xl`) and `data-icon` spacing, so you
+can swap it in where you already use `Button`.
+
+## How it works
+
+A cheap button has one shadow. An expensive one has four, and two of them aren't really shadows. They're
+light. Picture a lamp above the button:
+
+```css
+.btn {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.04)), var(--btn);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),                        /* 1. light on the top edge */
+    inset 0 -2px 0 rgb(0 0 0 / 0.2),                              /* 2. the bottom edge, facing away */
+    0 1px 2px color-mix(in oklab, var(--btn) 50%, rgb(0 0 0 / 0.5)), /* 3. contact with the page */
+    0 8px 24px -6px color-mix(in oklab, var(--btn) 45%, transparent); /* 4. light bounced off it */
+}
+.btn:active {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 2px 4px color-mix(in oklab, var(--btn) 55%, rgb(0 0 0 / 0.45)),
+    inset 0 0 0 transparent,
+    0 0 0 transparent,
+    0 2px 8px -4px color-mix(in oklab, var(--btn) 45%, transparent);
+}
+```
+
+1. **Top highlight.** A one-pixel inset white line where the light hits. It's the single biggest
+   difference between flat and premium.
+2. **Bottom edge.** A darker inset line on the side facing away from the light. It gives the button
+   thickness.
+3. **Contact shadow.** Tight and dark, right underneath, where the button touches the page. It's a
+   darker shade of the button's own colour, never grey.
+4. **Glow.** Big, soft, pulled in with a negative spread, in the button's own colour, like light
+   bouncing off it onto the page.
+
+Add a gentle top-to-bottom gradient over the face. **On press, flip it**: the highlight goes, an inset
+shadow takes its place, the gradient darkens from the top, the glow pulls in, and the button moves down
+1px.
+
+### The Tailwind v4 parts
+
+- **Everything comes from one colour.** Variants only set `--btn` and `--btn-fg`. Shadows and glow are
+  `color-mix(in oklab, …)` of it, so `tone` (or a theme change) relights the whole button.
+- **Arbitrary properties** set the layer colours (`[--btn-hl:rgb(255_255_255/0.35)]`) and the shadow
+  list (`[box-shadow:inset_0_1px_0_0_var(--btn-hl),…]`), so there's no extra CSS to install.
+- **Smooth transitions.** Both shadow lists have the same four layers, inset ones first, so the browser
+  animates between them instead of snapping. A press uses `active:duration-75`; release eases back over
+  200ms.
+- **Hover** brightens the face by mixing in white (`--btn-lift`), and strengthens the glow.
+- **`text-shadow-xs`** (new in v4.1) puts a faint shadow under the label on solid colours.
+- **Focus** uses an `outline` with an offset, so the focus ring never fights the shadows.
+
+`outline` and `secondary` use the same four layers in neutral tones: a bright highlight and a barely
+visible bottom edge, contact shadow and glow. `ghost` and `link` stay unlit. There's no surface for
+light to fall on.
+
+## Colour
+
+Pass `tone` for a one-off colour. It's set inline as `--btn`, so it wins over the variant in light and
+dark mode. Set `toneForeground` for light tones that need dark text.
+
+To change the default colour everywhere, edit the variant: `[--btn:var(--primary)]`, or the `brand`
+variant's `oklch(0.55 0.22 268)`.
+
+## Tips
+
+- Keep **one** lit primary button per view. The light draws the eye, and that only works if the
+  others stay quieter (`outline`, `secondary`, `ghost`).
+- The glow needs room. Leave about 8px under a button so it isn't clipped by `overflow: hidden`.
+- On very light tones (yellow, lime), use `toneForeground` with a dark text colour.
+
+## Props
+
+<TypeTable
+  type={{
+    variant: { description: 'Look of the button.', type: "'default' | 'brand' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'", default: "'default'" },
+    size: { description: 'Height, padding and icon size.', type: "'xs' | 'sm' | 'default' | 'lg' | 'xl' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg'", default: "'default'" },
+    tone: { description: 'Any CSS colour for the face. The highlight, shadows and glow follow it.', type: 'string' },
+    toneForeground: { description: 'Text colour on tone.', type: 'string', default: "'white'" },
+  }}
+/>
+
+All other props go to Base UI's `Button`: `render`, `disabled`, `focusableWhenDisabled`, `nativeButton`, and so on.
+
+| CSS variable | |
+| --- | --- |
+| `--btn` / `--btn-fg` | Face and text colour. |
+| `--btn-hl` | Top highlight. |
+| `--btn-lo` | Bottom edge. |
+| `--btn-contact` | Contact shadow. |
+| `--btn-glow` | Bounced-light glow. |
+| `--btn-press` | Inset shadow while pressed. |

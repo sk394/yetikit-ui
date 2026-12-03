@@ -1,0 +1,74 @@
+---
+title: Connected Button Group
+description: A segmented row of radio buttons where the pick turns into a pill and the corners tighten when you press. Pure CSS.
+---
+
+<ComponentPreview name="connected-button-group-demo" description="Pick an option, and hold the mouse down to feel the corners tighten." />
+
+## Installation
+
+<ComponentInstall name="connected-button-group" />
+
+## Usage
+
+```tsx
+import { ConnectedButtonGroup, ConnectedButtonGroupItem } from '@/components/ui/connected-button-group';
+```
+
+```tsx
+<ConnectedButtonGroup aria-label="Date range" defaultValue="week">
+  <ConnectedButtonGroupItem value="day">Day</ConnectedButtonGroupItem>
+  <ConnectedButtonGroupItem value="week">Week</ConnectedButtonGroupItem>
+  <ConnectedButtonGroupItem value="month">Month</ConnectedButtonGroupItem>
+</ConnectedButtonGroup>
+```
+
+## How it works
+
+There's no JavaScript animation. Each item is a `<label>` wrapping a visually hidden radio `<input>`. The labels sit in a flex row with a 2px gap, so the row reads as one pill cut into pieces.
+
+Every label uses a single `border-radius` driven by two optional custom properties:
+
+```css
+.item {
+  border-radius: var(--l, var(--in)) var(--r, var(--in)) var(--r, var(--in)) var(--l, var(--in));
+  transition: border-radius 400ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.item:first-child { --l: var(--full); }
+.item:last-child  { --r: var(--full); }
+
+/* The pick pops out as its own pill. */
+.item:has(:checked) { --l: var(--full); --r: var(--full); background: var(--primary); }
+
+/* Pressing tightens every corner under your finger. */
+.item:active { --l: 4px; --r: 4px; --in: 4px; }
+```
+
+When `--l` or `--r` isn't set, that side falls back to the small inner radius `--in`. The cubic-bezier overshoots past 1, so every shape change springs. Because these are native radios, you get arrow-key navigation, form submission via `name`, and screen-reader semantics for free.
+
+## Props
+
+### ConnectedButtonGroup
+
+<TypeTable
+  type={{
+    value: { description: 'The selected value (controlled).', type: 'string' },
+    defaultValue: { description: 'The initially selected value (uncontrolled).', type: 'string' },
+    onValueChange: { description: 'Called with the new value when the selection changes.', type: '(value: string) => void' },
+    name: { description: 'Radio `name`, used for form submission. Defaults to a generated id.', type: 'string' },
+    size: { description: 'Height, padding and radii.', type: "'sm' | 'default' | 'lg'", default: "'default'" },
+    disabled: { description: 'Disable every item.', type: 'boolean', default: 'false' },
+  }}
+/>
+
+### ConnectedButtonGroupItem
+
+<TypeTable
+  type={{
+    value: { description: 'The value this item selects.', type: 'string', required: true },
+    disabled: { description: 'Disable this item.', type: 'boolean' },
+    inputProps: { description: 'Props for the hidden radio input.', type: "ComponentProps<'input'>" },
+  }}
+/>
+
+All other props are forwarded to the root `div` and item `label` respectively.

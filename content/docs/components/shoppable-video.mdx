@@ -1,0 +1,96 @@
+---
+title: Shoppable Video
+description: A native video with a timed, tappable product overlay. No SDK, no account. Products appear between their start and end seconds and link straight to their pages.
+---
+
+<ComponentPreview name="shoppable-video-demo" description="Tap a product on the video to go to its page, or use the timestamps below to jump to its moment." />
+
+<small>Demo video: “flower” from MDN’s media examples, released under CC0.</small>
+
+## Installation
+
+<ComponentInstall name="shoppable-video" />
+
+No dependencies.
+
+## Usage
+
+```tsx
+import { ShoppableVideo } from '@/components/ui/shoppable-video';
+```
+
+```tsx
+<ShoppableVideo
+  src="https://example.com/video.mp4"
+  products={[
+    {
+      id: 'print',
+      name: 'Red Bloom Print',
+      price: '$28',
+      href: '/products/red-bloom-print',
+      start: 2,                       // appears two seconds in…
+      end: 5,                         // …and leaves at five
+      position: { x: 47, y: 34 },     // pinned to this point on the frame (%)
+    },
+    // No position: stacked in the top corner instead.
+    { id: 'kit', name: 'Garden Kit', price: '$39', href: '/products/garden-kit', start: 0, end: 5 },
+  ]}
+/>
+```
+
+Every other prop (`autoPlay`, `muted`, `loop`, `poster`, `preload`…) goes to the `<video>`.
+
+## How it works
+
+The video underneath isn't doing anything different: it's a plain `<video>` streaming as normal. The whole
+effect is a layer sitting on top of it:
+
+1. The component follows `currentTime` (every frame while playing, on `seeked` when you scrub).
+2. A product is active while `start ≤ currentTime < end`.
+3. Active products are links on the overlay. Inactive ones stay mounted, so they can fade and scale out
+   with a CSS transition, and they're `inert`, so they're out of the tab order and hidden from screen
+   readers.
+4. The overlay is `pointer-events: none` and only the products take clicks, so play, pause and scrubbing
+   still work everywhere else.
+
+The browser's own fullscreen button only takes the `<video>` element, which would leave the products
+behind. So native fullscreen is turned off (`controlsList="nofullscreen"`) and a fullscreen button on the
+wrapper, which shows on hover, takes the video and its overlay together.
+
+## ImageKit, Cloudinary and friends
+
+You don't need a video SDK for this. `src` is any URL the browser can play, so a video hosted on
+ImageKit, Cloudinary, S3 or your own server works as-is, and so do their URL transformations (for
+example, a smaller rendition for mobile). Their players add things like adaptive HLS streaming and
+analytics; if you need HLS in browsers other than Safari, attach [hls.js](https://github.com/video-dev/hls.js)
+(open source) to the same `<video>` and the overlay keeps working, because it only reads `currentTime`.
+
+## Props
+
+<TypeTable
+  type={{
+    products: { description: 'The products and when to show them.', type: 'ShoppableProduct[]', required: true },
+    productList: {
+      description: 'Show the "In this video" list under the player, with a jump-to-moment button per product.',
+      type: 'boolean',
+      default: 'true',
+    },
+    containerClassName: { description: 'Classes for the outer wrapper. `className` goes on the `<video>`.', type: 'string' },
+  }}
+/>
+
+### ShoppableProduct
+
+<TypeTable
+  type={{
+    id: { description: 'Unique key.', type: 'string', required: true },
+    name: { description: 'Product name.', type: 'string', required: true },
+    href: { description: 'Where tapping the product goes.', type: 'string', required: true },
+    start: { description: 'Second the product appears.', type: 'number', required: true },
+    end: { description: 'Second it disappears.', type: 'number', required: true },
+    price: { description: 'Shown next to the name.', type: 'string' },
+    image: { description: 'Thumbnail URL. Falls back to initials.', type: 'string' },
+    position: { description: 'Pin to a point on the frame, in percent. Leave out to stack in the corner.', type: '{ x: number; y: number }' },
+    target: { description: 'Link target, e.g. `"_blank"`.', type: 'string' },
+  }}
+/>

@@ -1,0 +1,157 @@
+---
+title: Odometer
+description: Digits that roll like a mechanical counter, in CSS only. Switch a pricing page from monthly to yearly with a checkbox and :has(), with no JavaScript.
+---
+
+<ComponentPreview name="odometer-demo" description="Flip the billing switch: no React state changes, only a CSS custom property. Shuffle the KPIs to see the same component driven by React, with digits landing right to left." />
+
+## Installation
+
+<ComponentInstall name="odometer" />
+
+## Usage
+
+```tsx
+import { Odometer } from '@/components/ui/odometer';
+```
+
+```tsx
+{/* One value. Change it however you like and the digits roll to the new one. */}
+<Odometer value={1284} />
+<Odometer value={48213} format={{ style: 'currency', currency: 'USD' }} stagger={40} rollIn />
+<Odometer value={0.125} format={{ style: 'percent', signDisplay: 'exceptZero', minimumFractionDigits: 1 }} />
+```
+
+### Switching from CSS, with no JavaScript
+
+Pass every value at once. They're all written into custom properties on the server, and any ancestor
+picks one with `--odometer-index` (0 is the first):
+
+```tsx
+<section className="pricing">
+  <label>
+    <input id="yearly" type="checkbox" /> Yearly
+  </label>
+  <Odometer value={[19, 190]} format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }} />
+</section>
+```
+
+```css
+.pricing:has(#yearly:checked) {
+  --odometer-index: 1;
+}
+```
+
+With Tailwind, that's `has-[#yearly:checked]:[--odometer-index:1]` on the wrapper. It works for any number
+of values (radio buttons for monthly, quarterly and yearly) and for anything CSS can select:
+`:target`, `[data-state]`, `:hover`, `@media`.
+
+To switch from React instead, pass `index`.
+
+## How it works
+
+There is no number in the DOM, only columns.
+
+1. **The column.** Each digit is a vertical stack of `0`–`9`, one line each.
+2. **The window.** It sits in a box exactly one line tall: `height: 1lh; overflow: hidden`. Only one
+   digit shows.
+3. **The slide.** To show 4, move the column up four lines:
+   `translate: 0 calc(var(--d) * -1lh)`. Changing the number only changes `--d`. No text changes.
+4. **The spring.** `transition: translate .8s linear(…)` uses a `linear()` curve sampled from a real
+   damped spring. It overshoots by about a sixth of a digit and settles like a mechanical counter.
+
+```css
+.digit { height: 1lh; overflow: hidden; }
+.digit > span {
+  display: block;
+  translate: 0 calc(var(--d) * -1lh);
+  transition: translate 0.8s var(--spring);
+}
+```
+
+**Switching values from CSS.** Each digit gets a weight per value, `w_k`, which is 1 for the active
+value and 0 for the rest, worked out from `--odometer-index` with `clamp()`:
+
+```css
+--_w0: calc(clamp(0, 1 - (var(--odometer-index, 0) - 0), 1) * clamp(0, 1 + (var(--odometer-index, 0) - 0), 1));
+--_w1: calc(clamp(0, 1 - (var(--odometer-index, 0) - 1), 1) * clamp(0, 1 + (var(--odometer-index, 0) - 1), 1));
+/* $19 → $190, the ones digit: */
+--d: calc(9 * var(--_w0) + 0 * var(--_w1));
+```
+
+**Different lengths.** Values are lined up by place: ones under ones, tens under tens. A digit that only
+one value has (the `1` in `$190`) collapses to `width: 0` in the others. Thousands separators do the
+same, and a prefix that changes (`+` to `-`, `K` to `M`) cross-fades.
+
+**Formatting.** Values go through `Intl.NumberFormat`, so currency, percent, compact notation, signs and
+locale grouping all work. Digits are always Latin so they map onto the 0–9 column.
+
+**Screen readers.** The columns are `aria-hidden`. The formatted number is also in the DOM as visually
+hidden text, so `$190` reads as "$190", not "0 1 2 3 4 5 6 7 8 9…". In CSS-switched mode there's one hidden
+text per value, and a container style query (`@container style(--odometer-index: 1)`) shows the
+active one. Browsers without style queries read the first value.
+
+**Styles.** The CSS ships inside the component as a `<style>` tag. React hoists it to `<head>` once
+(also from server components) in `@layer components`, so your Tailwind classes still win. Theme it
+with `--odometer-duration` and `--odometer-ease`, on the component or any ancestor.
+
+`prefers-reduced-motion` turns every transition off: the digits jump straight to their value.
+
+## Compared with Animated Number
+
+[Animated Number](/docs/components/animated-number) counts through every value in between with
+`requestAnimationFrame`, re-rendering React on each frame. Odometer renders once, on the server if you
+like, and the browser's compositor runs the animation.
+
+|  | Odometer | Animated Number |
+| --- | --- | --- |
+| JavaScript in the browser | None | rAF loop + IntersectionObserver |
+| Server component | Yes | No (`'use client'`) |
+| Switch values from CSS | Yes | No |
+| In-between values | Rolls each digit | Counts through every number |
+| Starts on scroll into view | No (`rollIn` runs on first paint) | Yes |
+
+## When to use it
+
+- **Pricing toggles**: monthly/yearly, currencies, seats, all without client JS.
+- **KPI cards and dashboards**: values that refresh from the server or a poll. Each refresh rolls
+  just the digits that changed.
+- **Chart readouts**: the value next to a sparkline or under a hovered point. Set `--odometer-index`
+  from `:hover` on each point, or pass the value from React.
+- **Counters and scores**: cart totals, votes, stock levels, a timer.
+
+## When not to use it
+
+- **Very fast updates** (several per second): each roll lasts 0.8s and they'll pile up. Lower
+  `duration`, or show plain text.
+- **Large jumps where the path matters**: a digit takes the short way, so 9 → 0 rolls back through
+  8…1, not forward like a car odometer.
+- **Long prose numbers** inside a sentence: a bare `<span>` with `tabular-nums` is calmer.
+
+## Browser support
+
+`lh` units, `linear()` easing and `:has()` are in every current browser. Browsers without `linear()`
+skip the transition and jump to the value. Container style queries (used only to swap the
+screen-reader text) are in Chromium and Safari.
+
+## Props
+
+<TypeTable
+  type={{
+    value: { description: 'The number, or several to switch between with --odometer-index.', type: 'number | number[]', required: true },
+    index: { description: 'Which value to show, from React. Sets --odometer-index.', type: 'number' },
+    format: { description: 'Intl.NumberFormat options.', type: 'Intl.NumberFormatOptions', default: '{ maximumFractionDigits: 0 }' },
+    locale: { description: 'Locale for formatting.', type: 'string', default: 'runtime default' },
+    duration: { description: 'One roll, in ms. Sets --odometer-duration.', type: 'number', default: '800' },
+    stagger: { description: 'Extra delay per digit from the right, in ms.', type: 'number', default: '0' },
+    rollIn: { description: 'Roll up from 0 on first paint (@starting-style).', type: 'boolean', default: 'false' },
+  }}
+/>
+
+All other props go to the root `<span>`.
+
+| CSS variable | Default | |
+| --- | --- | --- |
+| `--odometer-index` | `0` | Which value to show. Set it on any ancestor. |
+| `--odometer-duration` | `800ms` | Length of one roll. |
+| `--odometer-ease` | spring `linear()` | Timing function. Exported as `ODOMETER_SPRING`. |

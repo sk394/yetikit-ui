@@ -1,0 +1,141 @@
+---
+title: Sprite
+description: A sprite-sheet animation that is one div and one background image, snapped frame to frame with CSS steps().
+---
+
+<ComponentPreview name="sprite-demo" description="Switch rows, change the speed, turn on “Run across” to send the yeti over the stage, and “Show the sheet” to watch the one-frame window step across the image." />
+
+## Installation
+
+<ComponentInstall name="sprite" />
+
+Installing also adds the `sprite-run` `@keyframes` to your CSS file. Bring your own sprite sheet and
+put it in `public/` (the demo uses `/sprites/yeti.png`: 8 frames of 20×20px, two rows).
+
+## Usage
+
+```tsx
+import { Sprite } from '@/components/ui/sprite';
+```
+
+```tsx
+{/* 8 frames of 20×20px, shown 4× larger, one cycle every 0.8s. */}
+<Sprite src="/sprites/yeti.png" frameWidth={20} frameHeight={20} frames={8} scale={4} duration={800} />
+
+{/* Second row of the same sheet, in frames per second. */}
+<Sprite src="/sprites/yeti.png" frameWidth={20} frameHeight={20} row={1} fps={12} scale={4} />
+
+{/* Driven by your own state: pause it, or pin it to one frame. */}
+<Sprite src="/sprites/yeti.png" frameWidth={20} frameHeight={20} playing={isLoading} />
+<Sprite src="/sprites/yeti.png" frameWidth={20} frameHeight={20} frame={3} />
+```
+
+### Moving across the screen
+
+The sprite only flips between poses; it never changes position. To make a character travel, wrap it and
+animate the wrapper with an ordinary, smooth animation. Pace it to the frame rate so the feet don't
+look like they're sliding:
+
+```tsx
+<div className="relative h-36 overflow-hidden">
+  <div className="absolute bottom-0 animate-[travel_4s_linear_infinite]">
+    <Sprite src="/sprites/yeti.png" frameWidth={20} frameHeight={20} fps={10} scale={6} />
+  </div>
+</div>
+```
+
+```css
+@keyframes travel {
+  from { left: 0;    translate: -100% 0; } /* just off the left edge  */
+  to   { left: 100%; translate: 0 0; }     /* just off the right edge */
+}
+```
+
+## How it works
+
+It looks like a GIF or a canvas game engine. It's one `<div>` with one background image.
+
+1. **The sheet.** Every pose sits side by side in one long image. More rows can hold more animations
+   (run, idle, wave…).
+2. **The window.** The div is sized to exactly one frame, so only one pose shows at a time.
+3. **The slide.** A keyframe moves `background-position` sideways by the full length of the strip.
+4. **The snap.** On its own the slide would glide smoothly and smear the poses together. `steps(8)`
+   breaks it into 8 jumps, one per frame. That snap is the animation.
+
+```css
+.sprite {
+  width: 20px;            /* one frame */
+  height: 20px;
+  background: url(/sprites/yeti.png) no-repeat;
+  image-rendering: pixelated;
+  animation: run 0.8s steps(8) infinite;
+}
+
+@keyframes run {
+  to { background-position-x: -160px; } /* 8 frames × 20px */
+}
+```
+
+The component does the same with CSS variables, so a single `sprite-run` keyframe works for any frame
+size, frame count, row, scale and speed:
+
+```css
+@keyframes sprite-run {
+  to { background-position-x: calc(var(--sprite-w) * var(--sprite-frames) * -1); }
+}
+/* animation: sprite-run var(--sprite-duration) steps(var(--sprite-frames)) var(--sprite-iterations); */
+```
+
+`scale` resizes the window and the sheet together (`background-size: frames × width`), and
+`image-rendering: pixelated` keeps pixel art sharp at any size. Under `prefers-reduced-motion` the
+sprite holds still on its first frame.
+
+## When to use it
+
+- **Small, looping character or mascot moments**: an empty state, a 404 page, an onboarding step, a
+  "we're working on it" screen where a loader can have some personality.
+- **Pixel art and hand-drawn, frame-by-frame motion** that can't be built from CSS transforms: a
+  walk cycle, a flame, a blinking eye, an icon that "draws" itself.
+- **Animated icons and micro-interactions** with a fixed number of poses: a heart that bursts, a
+  checkbox that ticks, a bell that rings. Set `iterations={1}` and replay by changing `key`.
+- **State you control from React**: `playing` follows a loading flag, `row` switches between idle and
+  active, `frame` pins a pose (for example, to match a step in a form).
+- **Places a GIF would be too heavy or too limited**: one small PNG, transparent edges, any playback
+  speed, pause and resume, and several animations in one file.
+
+## When not to use it
+
+- **Smooth motion**: fades, slides, scaling and easing look better as plain CSS transitions or
+  [Motion](https://motion.dev). Sprites are deliberately choppy.
+- **Long or detailed animation**: a 3-second, 60fps clip is 180 frames in one image, which is huge.
+  Use a video (`<video autoplay muted loop playsinline>`), Lottie or Rive.
+- **Vector illustrations that need to stay sharp at many sizes**: use SVG or Lottie. Raster sheets
+  blur (or go blocky) when scaled far beyond their source size.
+- **Anything interactive or physics-driven**: a real game with collisions, cameras or hundreds of
+  sprites belongs in a canvas or WebGL engine.
+- **Meaningful content**: a sprite is decoration by default (`aria-hidden`). If it carries
+  information, give it an `aria-label`, and never put the only copy of a message inside an animation.
+- **Flashing or rapid looping** close to the reading area: it distracts, and fast flashes can be
+  unsafe. Keep loops calm, and remember it stops under reduced motion.
+
+## Props
+
+<TypeTable
+  type={{
+    src: { description: 'URL of the sprite sheet. Frames left to right, extra animations in extra rows.', type: 'string', required: true },
+    frameWidth: { description: 'Width of one frame in the source image, in px.', type: 'number', required: true },
+    frameHeight: { description: 'Height of one frame in the source image, in px.', type: 'number', required: true },
+    frames: { description: 'Frames in the row. Becomes steps(frames).', type: 'number', default: '8' },
+    row: { description: 'Which row of the sheet to play, from 0.', type: 'number', default: '0' },
+    duration: { description: 'One full cycle, in ms. Ignored when fps is set.', type: 'number', default: '800' },
+    fps: { description: 'Frames per second. Overrides duration.', type: 'number' },
+    scale: { description: 'Display size multiplier.', type: 'number', default: '1' },
+    playing: { description: 'Pause on the current frame when false.', type: 'boolean', default: 'true' },
+    iterations: { description: "Number of cycles. A finished animation rests on frame 0.", type: "number | 'infinite'", default: "'infinite'" },
+    frame: { description: "Show one frame and don't animate.", type: 'number' },
+    pixelated: { description: 'Keep hard pixel edges when scaled. Turn off for painted sheets.', type: 'boolean', default: 'true' },
+  }}
+/>
+
+All other props are forwarded to the `<div>`. Give it an `aria-label` to make it an image for screen
+readers; otherwise it is hidden from them.

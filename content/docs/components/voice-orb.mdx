@@ -1,0 +1,93 @@
+---
+title: Voice Orb
+description: A CSS-only AI voice orb. Two oversized conic gradients, blurred and spinning in opposite directions behind a circular window.
+---
+
+<ComponentPreview name="voice-orb-demo" description="It looks like a shader. It's two gradients and a blur. Toggle the mic to pause it." />
+
+## Installation
+
+<ComponentInstall name="voice-orb" />
+
+Installing also adds the `orb-spin` `@keyframes` to your CSS file.
+
+## Usage
+
+```tsx
+import { VoiceOrb } from '@/components/ui/voice-orb';
+```
+
+```tsx
+<VoiceOrb className="size-40" />
+<VoiceOrb active={isListening} aria-label="Assistant is listening" />
+```
+
+No hooks and no `'use client'`: it renders in a server component and the motion is entirely CSS.
+
+### Customising
+
+Colours, speed and blur are CSS variables, so classes are all you need:
+
+```tsx
+<VoiceOrb className="size-16 [--orb-1:#f97316] [--orb-2:#facc15] [--orb-3:#ef4444] [--orb-4:#ec4899]" />
+<VoiceOrb className="size-8 [--orb-blur:6px] [--orb-speed:3s]" />
+```
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `--orb-1` … `--orb-4` | violet, cyan, pink, blue | The gradient colours. |
+| `--orb-speed` | `6s` | One turn of the first gradient. The second takes 1.618× as long. |
+| `--orb-blur` | `20px` | Blur on both gradients. Scale it down for small orbs. |
+
+## How it works
+
+The orb isn't a shape with colours inside it; it's a window. A circle hides its overflow, and two
+conic gradients sit behind it, each bigger than the orb (`inset: -40%`) so you never catch an edge
+while they turn. Both are blurred, then spun in opposite directions at different speeds.
+
+```css
+.orb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.orb::before,
+.orb::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  filter: blur(20px);
+}
+
+.orb::before {
+  background: conic-gradient(from 0deg at 35% 65%, var(--orb-1), var(--orb-2), var(--orb-3), var(--orb-1));
+  animation: orb-spin 6s linear infinite;
+}
+
+/* Transparent gaps let the first gradient show through as they pass. */
+.orb::after {
+  background: conic-gradient(from 90deg at 65% 35%, var(--orb-4), transparent 25%, var(--orb-3) 50%, transparent 75%, var(--orb-4));
+  animation: orb-spin calc(6s * 1.618) linear infinite reverse;
+}
+
+@keyframes orb-spin { to { rotate: 1turn; } }
+```
+
+The speeds are a golden-ratio apart, so the two patterns never line up the same way twice. That's why
+it reads as organic instead of looped. The gradients' centres are also slightly off-centre, which makes
+the colours drift across the orb instead of just turning in place.
+
+`active={false}` (and `prefers-reduced-motion`) sets `animation-play-state: paused`, so the orb
+freezes where it is instead of snapping back to the start.
+
+## Props
+
+<TypeTable
+  type={{
+    active: { description: 'Spin while listening. When false the orb holds still.', type: 'boolean', default: 'true' },
+  }}
+/>
+
+The orb is decorative (`aria-hidden`) unless you give it an `aria-label`, in which case it becomes
+`role="img"`. All other props are forwarded to the root `div`.

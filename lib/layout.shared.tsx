@@ -13,8 +13,8 @@ export function baseOptions(): BaseLayoutProps {
       ),
     },
     links: [
-      { text: 'Docs', url: docsRoute, active: 'nested-url' },
-      { text: 'Components', url: `${docsRoute}/components`, active: 'nested-url' },
+      { text: 'Docs', url: docsRoute, active: 'url' },
+      { text: 'Components', url: `${docsRoute}/components`, active: 'url' },
     ],
     githubUrl,
   };

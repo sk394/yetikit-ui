@@ -1,0 +1,71 @@
+---
+title: CSS Units
+description: Pixels for everything is why layouts break. Five units, what each one measures, and which one to reach for.
+---
+
+CSS has five units you'll use every day, and each one measures something different:
+
+| Unit | Measured against |
+| --- | --- |
+| `px` | Nothing. It's fixed. |
+| `%` | The parent element |
+| `vw` | The screen (1vw = 1% of the viewport width) |
+| `em` | The parent's font size |
+| `rem` | The root (`<html>`) font size, which is the user's browser setting |
+
+Every example below is live CSS running in a small frame: the frame is the "screen", and every number is
+measured from the browser, not made up.
+
+## px, % and vw: what happens on a small screen
+
+Pixels never change. Percent follows the parent. vw follows the screen. Drag the screen narrower.
+
+<UnitsWidthLab />
+
+The 480px bar spills off the edge as soon as the screen is smaller than it; `%` and `vw` just fit. That's
+the most common way a layout "breaks on mobile": a width that was written in pixels.
+
+## em and rem: same idea, different reference
+
+Both follow a font size, but not the same one. **rem** checks the root. **em** checks its parent. Nest
+`1.5em` three times and 16px turns into 54px. `1.5rem` stays at 24px however deep you go.
+
+<UnitsNestingLab />
+
+That compounding is why em is a poor choice for font sizes inside components: drop a `1.5em` heading into
+a card that's already `1.25em` and it's suddenly enormous. It's also why em is useful for things that
+*should* follow their own text, like the padding or icon of a button.
+
+## The user's font size
+
+Plenty of people set their browser to a larger default font. rem grows with them; pixels ignore it.
+
+<UnitsFontSizeLab />
+
+## The rule
+
+<UnitsRule />
+
+Tailwind already follows it: the type scale (`text-sm`, `text-xl`…), the spacing scale (`p-4` is `1rem`)
+and the breakpoints (`md` is `48rem`) are all rem; `w-1/2` and `w-full` are percentages; `w-screen` and
+`h-dvh` are viewport units; `border` and `ring` are pixels. Most of the time, using the scale is using the
+right unit. The mistakes creep in with arbitrary values like `w-[480px]` or `text-[14px]`.
+
+## Which unit should I use?
+
+Pick what you're sizing in a component:
+
+<UnitPicker />
+
+## Quick reference
+
+| You're sizing… | Use | Tailwind |
+| --- | --- | --- |
+| Text | `rem` | `text-base`, `text-[1.125rem]` |
+| Padding, margins, gaps | `rem` | `p-4`, `gap-6` |
+| Spacing tied to an element's own text | `em` | `px-[0.75em]`, `size-[1em]` |
+| Column and card widths | `%` (or `fr`, flex) | `w-1/2`, `basis-1/3`, `grid-cols-[2fr_1fr]` |
+| A max width | `rem` | `max-w-2xl`, `max-w-prose` |
+| Full-screen sections | `vw` / `dvh` | `w-screen`, `min-h-dvh` |
+| Borders, rings, shadows | `px` | `border`, `ring-[3px]` |
+| Breakpoints | `rem` | `md:`, `min-[50rem]:` |
