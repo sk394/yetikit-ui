@@ -1,0 +1,220 @@
+---
+title: Masonry Layouts
+description: Pinterest-style walls of uneven cards. Why grid and flex leave holes, the four ways to fake masonry, and the native grid-lanes that replaces them.
+---
+
+A masonry layout stacks cards of different heights in columns, with no holes. Each column ends wherever its
+last card ends, like a brick wall. You see it on Pinterest, in photo galleries and in testimonial walls.
+
+It looks simple, but for years CSS didn't have it. This lesson covers the tools you'll reach for:
+
+| Tool | What it does here |
+| --- | --- |
+| `display: grid` + `grid-template-columns` | Defines the columns |
+| `grid-template-areas` | Draws a fixed layout as a picture |
+| `grid-row: span` + `grid-auto-flow: dense` | Fakes masonry on a grid |
+| `columns` + `break-inside` | Newspaper columns that make masonry for free |
+| `flex` + `order` | Column masonry that reads left to right |
+| `display: grid-lanes` | Real, native masonry |
+
+Every wall below is live CSS running in a small frame, and the heights are measured from it.
+
+## Why grid and flex leave holes
+
+Grid and flex both lay things out in **rows**. A row is as tall as its tallest item, so a short card next to a
+tall one leaves a gap underneath it.
+
+<MasonryProblemLab />
+
+## Grid first: columns and areas
+
+Masonry is mostly about columns, so it's worth knowing how grid defines them.
+
+```css
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* three equal columns */
+  gap: 1rem;
+}
+
+/* Responsive: as many columns as fit, each at least 14rem */
+.wall {
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+```
+
+`fr` means "a fraction of the free space", so `1fr 1fr 1fr` is three equal columns and `2fr 1fr` is a
+two-thirds / one-third split.
+
+### grid-template-areas: the layout as a picture
+
+When you know the layout up front (a page shell, a bento grid, a card), `grid-template-areas` lets you **draw**
+it. Each string is a row, each word is a cell, and repeating a name stretches that area across cells. A `.` is
+an empty cell.
+
+```css
+.page {
+  display: grid;
+  grid-template-columns: 12rem 1fr 12rem;
+  grid-template-areas:
+    "header header header"
+    "nav    main   aside"
+    "footer footer footer";
+}
+.page > header { grid-area: header; }
+.page > nav    { grid-area: nav; }
+.page > main   { grid-area: main; }
+```
+
+Edit the template below. Pick a preset, rename a cell, stretch an area, add a `.` or break a rectangle, and the
+layout redraws:
+
+<GridAreasLab />
+
+Two rules to remember:
+
+- **Every row has the same number of cells.**
+- **Every area is a rectangle.** No L-shapes, and no name split into two pieces. Break either rule and the
+  browser ignores the whole `grid-template-areas` declaration.
+
+The bento preset is the hand-made version of masonry: big and small tiles fitted together with no holes. That
+works when you design it, but not when the content (and its height) comes from a database. For that, you need
+one of the techniques below.
+
+## Fake masonry 1: grid rows and span
+
+Cut the grid into very thin rows, then let each card span as many as its height needs:
+
+```css
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 10px; /* thin rows */
+  column-gap: 10px;
+}
+.card { grid-row: span 14; } /* 140px card → 14 rows */
+```
+
+<GridSpanLab />
+
+The catch is that N depends on each card's real height, so in practice JavaScript measures every card (and
+again on resize, and when images load) and sets `grid-row-end: span N`.
+
+`grid-auto-flow: dense` tells the grid to go back and fill earlier holes with later items that fit. It packs
+tighter, but the visual order no longer matches the HTML order, which matters for keyboard and screen reader
+users (see [reading order](#reading-order) below).
+
+## Fake masonry 2: CSS columns
+
+The `columns` property splits content into newspaper columns. Drop cards into it and you get masonry with no
+JavaScript:
+
+```css
+.wall {
+  columns: 3;            /* or: columns: 14rem; for "as many as fit" */
+  column-gap: 1rem;
+}
+.card {
+  break-inside: avoid;   /* never split a card across columns */
+  margin-bottom: 1rem;   /* gap doesn't apply between items here */
+}
+```
+
+<ColumnsLab />
+
+`break-inside: avoid` is the important line. Without it, a card that reaches the bottom of a column continues
+at the top of the next. (You'll also see `page-break-inside: avoid` in older code; it's the legacy name.)
+
+The trade-off is order: columns fill **down**, so card 2 sits under card 1 instead of next to it. Fine for a
+photo gallery, confusing for a feed where newest-first matters.
+
+## Fake masonry 3: flex columns and order
+
+`flex-flow: column wrap` fills a column, then wraps to the next one, so it also builds columns. On its own it
+has the same down-the-columns order, and it needs a fixed height. The `order` property fixes the order:
+
+```css
+.wall {
+  display: flex;
+  flex-flow: column wrap;
+  height: 960px; /* must be at least the tallest column */
+}
+.card { width: 33.333%; }
+
+/* Deal the cards into 3 columns: 1, 2, 3, 1, 2, 3… */
+.card:nth-child(3n + 1) { order: 1; }
+.card:nth-child(3n + 2) { order: 2; }
+.card:nth-child(3n)     { order: 3; }
+
+/* Two invisible full-height items force a new column between the groups */
+.wall::before,
+.wall::after {
+  content: "";
+  flex-basis: 100%;
+  width: 0;
+  order: 2;
+}
+```
+
+<FlexOrderLab />
+
+`order` (it works in grid too) moves an item visually without touching the HTML. Here it groups the cards
+into three columns, so 1, 2, 3 run across the top. The fixed height is still the weak spot: too short and
+cards wrap into a fourth column off the edge, too tall and you get empty space.
+
+## The real thing: grid lanes
+
+Native masonry has arrived as a new display type, **grid lanes**. You set up columns with the grid properties
+you already know, and each item goes into whichever lane is currently shortest:
+
+```css
+.wall {
+  display: grid-lanes;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+```
+
+There's no fixed height and no JavaScript, the order runs roughly left to right, and items can still span
+lanes with `grid-column: span 2`. Lanes can also run sideways: define `grid-template-rows` instead and items
+flow into the shortest row.
+
+<GridLanesLab />
+
+Browser support is still rolling out, so ship it as an upgrade over a layout that already works:
+
+```css
+.wall {
+  display: grid;  /* or columns: 14rem, if holes aren't acceptable */
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+@supports (display: grid-lanes) {
+  .wall { display: grid-lanes; }
+}
+```
+
+<Callout type="info">
+  You may find older articles using `grid-template-rows: masonry`. That was an earlier proposal behind a flag
+  in Firefox. The CSS working group replaced it with `display: grid-lanes`, so use the new syntax.
+</Callout>
+
+## Reading order
+
+Every technique except plain columns moves cards away from their place in the HTML. Keyboard focus and screen
+readers follow the **HTML order**, not the visual one. If tabbing through your wall makes focus jump around
+the screen, that's why. Keep the DOM in a sensible order, and avoid `dense` and heavy `order` shuffling for
+lists where order carries meaning.
+
+## Which one should I use?
+
+| Technique | Reading order | Needs JS | Fixed height | Use it for |
+| --- | --- | --- | --- | --- |
+| `display: grid-lanes` | Roughly across | No | No | Everything, where supported |
+| `columns` + `break-inside: avoid` | Down each column | No | No | Galleries and the fallback |
+| Grid + `grid-row: span N` | Across | Yes, to measure | No | When order across matters today |
+| Flex column + `order` | Across | No | Yes | Small walls with a known height |
+| `grid-template-areas` | As drawn | No | No | Hand-designed bento layouts |
+
+In Tailwind: `columns-3`, `columns-[14rem]`, `break-inside-avoid`, `grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]`,
+`grid-flow-row-dense`, `row-span-14`, `order-2`, and `[grid-template-areas:'header_header'_'nav_main']`.

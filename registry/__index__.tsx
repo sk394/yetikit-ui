@@ -29,6 +29,60 @@ export const Index: Record<string, DemoEntry> = {
       })),
     ),
   },
+  'animated-icon-actions-demo': {
+    name: 'animated-icon-actions-demo',
+    path: 'registry/examples/animated-icon-actions-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-actions-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-demo': {
+    name: 'animated-icon-demo',
+    path: 'registry/examples/animated-icon-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-host-demo': {
+    name: 'animated-icon-host-demo',
+    path: 'registry/examples/animated-icon-host-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-host-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-playground-demo': {
+    name: 'animated-icon-playground-demo',
+    path: 'registry/examples/animated-icon-playground-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-playground-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-styles-demo': {
+    name: 'animated-icon-styles-demo',
+    path: 'registry/examples/animated-icon-styles-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-styles-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-triggers-demo': {
+    name: 'animated-icon-triggers-demo',
+    path: 'registry/examples/animated-icon-triggers-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-triggers-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
   'animated-number-demo': {
     name: 'animated-number-demo',
     path: 'registry/examples/animated-number-demo.tsx',
@@ -115,6 +169,15 @@ export const Index: Record<string, DemoEntry> = {
     path: 'registry/examples/data-table-demo.tsx',
     component: React.lazy(() =>
       import('@/registry/examples/data-table-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'expanding-cards-hero-demo': {
+    name: 'expanding-cards-hero-demo',
+    path: 'registry/examples/expanding-cards-hero-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/expanding-cards-hero-demo').then((mod) => ({
         default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
       })),
     ),

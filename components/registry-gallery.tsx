@@ -13,6 +13,8 @@ export type GalleryItem = {
   title: string;
   description?: string;
   categories: string[];
+  /** Docs folder: `components` or `templates`. */
+  section: string;
 };
 
 /** Searchable, filterable grid of registry items for the landing page. */
@@ -69,7 +71,7 @@ export function RegistryGallery({ items, categories }: { items: GalleryItem[]; c
           {filtered.map((item) => (
             <li key={item.name}>
               <Link
-                href={`${docsRoute}/components/${item.name}`}
+                href={`${docsRoute}/${item.section}/${item.name}`}
                 className="group flex h-full flex-col gap-2 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/30 hover:bg-muted/40"
               >
                 <span className="flex items-center justify-between gap-2 font-medium">

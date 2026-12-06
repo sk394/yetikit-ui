@@ -36,6 +36,11 @@ export function getRegistryItems(): RegistryItem[] {
   return manifest.items;
 }
 
+/** Docs folder an item lives in: blocks are templates, everything else is a component. */
+export function getItemDocsSection(item: Pick<RegistryItem, 'type'>): 'templates' | 'components' {
+  return item.type === 'registry:block' ? 'templates' : 'components';
+}
+
 export function getRegistryItem(name: string): RegistryItem | undefined {
   return manifest.items.find((item) => item.name === name);
 }

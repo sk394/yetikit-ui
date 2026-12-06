@@ -1,0 +1,197 @@
+---
+title: Animated Icon
+description: All 300 useAnimations icons by name, plus icon buttons with toggles, async actions, confirmation, badges and variants, and a picker to choose any icon.
+---
+
+<ComponentPreview name="animated-icon-demo" description="Hover and press. Like, save and helpful are toggles; copy, download and delete run async actions, and delete asks first." />
+
+## Installation
+
+<ComponentInstall name="animated-icon" />
+
+The icons and the player come from [useAnimations](https://useanimations.com) through
+[`react-useanimations`](https://www.npmjs.com/package/react-useanimations) (MIT). It draws Lottie icons
+as SVG with no other dependencies. The item adds three files:
+
+| File | What it is |
+| --- | --- |
+| `animated-icon.tsx` | `AnimatedIcon`, `AnimatedIconButton`, `useAnimatedIconHost` |
+| `animated-icon-loaders.ts` | One lazy `import()` per icon, so naming an icon loads only that icon (about 2 KB) |
+| `animated-icon-picker.tsx` | `AnimatedIconPicker`, a searchable grid of every icon. Only bundled if you import it. |
+
+## Usage
+
+```tsx
+import { AnimatedIcon, AnimatedIconButton } from '@/components/ui/animated-icon';
+```
+
+```tsx
+{/* Any icon by name. It plays the way it does on useanimations.com. */}
+<AnimatedIcon icon="github" />
+
+{/* A toggle: aria-pressed, plays forward and back, rose while pressed. */}
+<AnimatedIconButton icon="heart" label="Like" toggle activeColor="#f43f5e" />
+
+{/* An async action: spinner while pending, then a check (or an error), announced to screen readers. */}
+<AnimatedIconButton icon="copy" label="Copy link" onAction={() => navigator.clipboard.writeText(url)} />
+
+{/* A destructive action that needs a second press. */}
+<AnimatedIconButton icon="trash" variant="destructive" confirm onAction={deleteFile}>
+  Delete
+</AnimatedIconButton>
+```
+
+`icon` takes any of the [300 icon names](https://useanimations.com/#icons) (typed, so your editor
+completes them), or an animation you import yourself: `import github from 'react-useanimations/lib/github'`.
+An imported animation renders on the first frame; a name loads on demand.
+
+## Playground
+
+Pick any icon, change its behaviour and style, and copy the code.
+
+<ComponentPreview name="animated-icon-playground-demo" hideCode minHeight={640} />
+
+## Examples
+
+### Actions
+
+`onAction` runs on press. Return a promise and the button shows its progress: the icon becomes
+`pendingIcon` (a spinner), then `successIcon` or `errorIcon` for `resetAfter` ms. With visible text the
+text changes too (`pendingLabel`, `successLabel`, `errorLabel`). A second press while pending is ignored,
+and `confirm` asks for one more press first.
+
+<ComponentPreview name="animated-icon-actions-demo" />
+
+Each state sets `data-state` on the button (`idle`, `confirm`, `pending`, `success`, `error`), so you can
+style them, e.g. `data-[state=success]:bg-emerald-500`.
+
+### Triggers
+
+Each icon has its own interaction, and `trigger` overrides it. The library's six interactions work as
+they do on useanimations.com, and the component adds three of its own:
+
+<ComponentPreview name="animated-icon-triggers-demo" />
+
+| Trigger | Plays |
+| --- | --- |
+| `hover` | forward on hover, backward on leave |
+| `hover-replay` | once on every hover |
+| `hover-loop` | in a loop while hovered, finishing the cycle on leave |
+| `click-replay` | once on every click |
+| `click-toggle` | between two states, controlled by `active` |
+| `loop` | continuously, pausing while scrolled out of view |
+| `mount` | once when it first appears, e.g. a success check |
+| `in-view` | once each time it scrolls into view |
+| `manual` | only when you call `ref.current.play()` |
+
+Hover triggers also play on keyboard focus. When the user prefers reduced motion, icons stay still and
+toggles jump to their new state.
+
+### Styles
+
+<ComponentPreview name="animated-icon-styles-demo" />
+
+Icons follow the text colour, so `text-*` classes work. `color` and `fillColor` set the strokes and the
+filled parts separately, and `strokeWidth` overrides the line weight.
+
+### Your own hover target
+
+`AnimatedIconButton` plays its icon when the whole button is hovered, not just the glyph. To get the
+same on your own element, such as a nav link or a card, use `useAnimatedIconHost`:
+
+<ComponentPreview name="animated-icon-host-demo" />
+
+```tsx
+const host = useAnimatedIconHost({ onClick: handleClick }); // your handlers go here, so both run
+
+<AnimatedIconHost host={host}>
+  <a href="/inbox" {...host.props}>
+    <AnimatedIcon icon="mail" trigger="hover" /> Inbox
+  </a>
+</AnimatedIconHost>
+```
+
+### Picking an icon
+
+Give your own users the choice with `AnimatedIconPicker`. Search covers names, titles and the catalog's
+keywords (so "bell" finds the notification icons), and icons load a page at a time.
+
+```tsx
+import { AnimatedIconPicker } from '@/components/ui/animated-icon-picker';
+
+const [icon, setIcon] = React.useState<AnimatedIconName>('heart');
+
+<AnimatedIconPicker value={icon} onValueChange={setIcon} />
+<AnimatedIcon icon={icon} />
+```
+
+## Props
+
+### AnimatedIcon
+
+<TypeTable
+  type={{
+    icon: { description: 'Icon name (loaded on demand) or an imported animation.', type: 'AnimatedIconName | Animation', required: true },
+    trigger: { description: 'When it plays. Defaults to the icon\'s own interaction.', type: 'AnimatedIconTrigger' },
+    size: { description: 'Width and height. Numbers are px.', type: 'number | string', default: '24' },
+    color: { description: 'Stroke colour.', type: 'string', default: "'currentColor'" },
+    fillColor: { description: 'Colour of filled parts.', type: 'string', default: 'color' },
+    strokeWidth: { description: 'Line weight in the icon\'s units.', type: 'number' },
+    speed: { description: 'Playback speed.', type: 'number', default: '1' },
+    active: { description: 'For click-toggle: true shows the end state.', type: 'boolean' },
+    loop: { description: 'Loop, or loop a number of times.', type: 'boolean | number' },
+    autoplay: { description: 'Play straight away.', type: 'boolean' },
+    label: { description: 'Accessible name. Without it the icon is decorative.', type: 'string' },
+    fallback: { description: 'Shown while the icon loads.', type: 'ReactNode' },
+    ref: { description: 'Handle with play().', type: 'Ref<AnimatedIconHandle>' },
+  }}
+/>
+
+### AnimatedIconButton
+
+<TypeTable
+  type={{
+    icon: { description: 'Icon name or an imported animation.', type: 'AnimatedIconName | Animation', required: true },
+    label: { description: 'Accessible name. Required without visible text.', type: 'string' },
+    children: { description: 'Visible text.', type: 'ReactNode' },
+    iconPosition: { description: 'Icon before or after the text.', type: "'start' | 'end'", default: "'start'" },
+    variant: { description: 'Look.', type: "'ghost' | 'outline' | 'secondary' | 'solid' | 'destructive'", default: "'ghost'" },
+    size: { description: 'Size (icon 16, 20 or 24 px).', type: "'sm' | 'md' | 'lg'", default: "'md'" },
+    shape: { description: 'Corners. Icon-only buttons are circles by default.', type: "'rounded' | 'circle'" },
+    trigger: { description: 'When the icon plays.', type: 'AnimatedIconTrigger' },
+    toggle: { description: 'Make it a toggle (aria-pressed).', type: 'boolean' },
+    pressed: { description: 'Pressed state (controlled).', type: 'boolean' },
+    defaultPressed: { description: 'Initial pressed state.', type: 'boolean' },
+    onPressedChange: { description: 'Called with the new state.', type: '(pressed: boolean) => void' },
+    activeColor: { description: 'Icon colour while pressed.', type: 'string' },
+    onAction: { description: 'Runs on press. Return a promise for pending, success and error states.', type: '(event) => unknown' },
+    confirm: { description: 'Ask for a second press before onAction.', type: 'boolean', default: 'false' },
+    pendingIcon: { description: 'Icon while pending. false keeps the icon.', type: 'AnimatedIconName | Animation | false', default: "'loading'" },
+    successIcon: { description: 'Icon after success.', type: 'AnimatedIconName | Animation | false', default: "'checkCircle'" },
+    errorIcon: { description: 'Icon after an error.', type: 'AnimatedIconName | Animation | false', default: "'error'" },
+    confirmIcon: { description: 'Icon while waiting for confirmation.', type: 'AnimatedIconName | Animation', default: "'alertCircle'" },
+    'pendingLabel / successLabel / errorLabel / confirmLabel': { description: 'Text shown and announced for each state.', type: 'string' },
+    resetAfter: { description: 'How long success, error and confirm last (ms).', type: 'number', default: '2000' },
+    badge: { description: 'Counter on the corner, or true for a dot.', type: 'ReactNode' },
+    href: { description: 'Render as a link.', type: 'string' },
+    iconClassName: { description: 'Classes for the icon.', type: 'string' },
+    iconProps: { description: 'Other AnimatedIcon props, e.g. { speed, strokeWidth }.', type: 'Partial<AnimatedIconProps>' },
+  }}
+/>
+
+### AnimatedIconPicker
+
+<TypeTable
+  type={{
+    value: { description: 'Selected icon (controlled).', type: 'AnimatedIconName' },
+    defaultValue: { description: 'Initial icon.', type: 'AnimatedIconName' },
+    onValueChange: { description: 'Called with the name and its catalog entry.', type: '(name, info) => void' },
+    pageSize: { description: 'Icons per page.', type: 'number', default: '48' },
+    showCategories: { description: 'Show the category chips.', type: 'boolean', default: 'true' },
+  }}
+/>
+
+`preloadAnimatedIcon(name)` loads an icon ahead of time, and `searchAnimatedIcons(query, category?)`
+searches the catalog without the UI.
+
+Icons by [useAnimations](https://useanimations.com), MIT licensed.

@@ -461,6 +461,55 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "animated-icon",
+      "type": "registry:ui",
+      "title": "Animated Icon",
+      "description": "All 300 useAnimations icons by name, with extra triggers (mount, in-view, manual), icon buttons with toggles, async actions, confirm, badges and variants, and a searchable icon picker.",
+      "categories": [
+        "icons",
+        "animation",
+        "buttons"
+      ],
+      "dependencies": [
+        "react-useanimations"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/animated-icon.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/animated-icon-loaders.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/animated-icon-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expanding-cards-hero",
+      "type": "registry:block",
+      "title": "Expanding Cards Hero",
+      "description": "A full-bleed hero slider: the next thumbnail card grows into the background while the row slides along and the headline rises in.",
+      "categories": [
+        "templates",
+        "hero",
+        "carousel",
+        "animation"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/expanding-cards-hero.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

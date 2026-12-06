@@ -1,0 +1,96 @@
+---
+title: Expanding Cards Hero
+description: A full-bleed travel hero. The next thumbnail card lifts out of the row and grows into the background, the row slides along one card at a time, and the headline rises in.
+---
+
+<ComponentPreview name="expanding-cards-hero-demo" description="Autoplays every 5s and pauses while you hover or focus it. Use the arrows, the arrow keys, or click any card." />
+
+## When to use it
+
+- **Landing and campaign pages with strong photography.** Travel, real estate, outdoor gear, events: each slide is one place or product with a single headline.
+- **A handful of slides.** Four to eight reads best: enough to fill the row, few enough that people see them all.
+- **When the next item matters.** The row always shows what comes next, so it invites a click more than dots do.
+
+## When not to use it
+
+- **Text-heavy content.** The headline sits on a photo; long copy or dense UI belongs below the hero.
+- **One or two slides.** There is no row to show. Use a static hero.
+- **Critical information.** Content on slide four is content most people never see. Put the essentials on the first slide or outside the carousel.
+
+## Installation
+
+<ComponentInstall name="expanding-cards-hero" />
+
+## Usage
+
+```tsx
+import { ExpandingCardsHero } from '@/components/expanding-cards-hero';
+```
+
+```tsx
+<ExpandingCardsHero
+  className="h-dvh w-full"
+  autoplay={5000}
+  slides={[
+    {
+      image: '/images/khumbu.webp',
+      eyebrow: 'Himalaya - Nepal',
+      title: 'Khumbu\nValley',
+      description: 'The trail to Everest climbs through Sherpa villages…',
+    },
+    // …
+  ]}
+  header={<MyNavBar />}
+  renderAction={(slide) => <a href={`/trips/${slide.title}`}>Discover location</a>}
+/>
+```
+
+The hero is `aspect-video` by default; give it any size with `className` (`h-dvh`, `h-[640px]`…).
+Everything inside is measured in container query units, so the layout scales with the hero rather
+than the window. Below a `42rem`-wide hero the headline moves to the top and the cards line up
+along the bottom.
+
+## How it works
+
+Every slide is one absolutely positioned card. Its place is a slot number: slot `0` is the full
+background, slot `k` is the k-th thumbnail. A slot is plain CSS:
+
+```css
+left: calc(var(--ech-x) + (k - 1) * (var(--ech-w) + var(--ech-gap)));
+top: var(--ech-y);
+width: var(--ech-w);
+height: calc(var(--ech-w) * 1.5);
+```
+
+Moving to the next slide only changes slot numbers, and CSS transitions do the rest:
+
+1. **The card grows** (`470ms`). The first thumbnail transitions to `inset: 0`. It sits above the
+   old background and headline but under the other thumbnails, so they glide over it.
+2. **The row slides** (`400ms` each, `80ms` stagger, starting `130ms` in). Each thumbnail moves one
+   slot to the left.
+3. **The old background wraps around.** Once covered, it jumps off-screen to the right with
+   `transition: none`, then slides into the last slot.
+4. **The headline rises** (`350ms`, `50ms` stagger), as soon as the new background covers the hero.
+
+No animation library is needed. The timings were measured frame by frame from the reference clip.
+Going back reverses it: the new background appears underneath and the current one shrinks back into
+the first slot.
+
+With `prefers-reduced-motion: reduce` the slides switch instantly.
+
+## Props
+
+<TypeTable
+  type={{
+    slides: { description: 'The slides: `{ image, eyebrow, title, description? }`. Use `\\n` in `title` for line breaks; each line animates in on its own.', type: 'ExpandingCardsSlide[]' },
+    autoplay: { description: 'Advance every n ms. Pauses while hovered or focused, and while the tab is hidden.', type: 'number | false', default: 'false' },
+    defaultIndex: { description: 'The slide to start on.', type: 'number', default: '0' },
+    onIndexChange: { description: 'Called with the new index when the slide changes.', type: '(index: number) => void' },
+    header: { description: 'Rendered over the top edge, above the cards: a logo and nav bar, for example.', type: 'ReactNode' },
+    renderAction: { description: 'Call to action under the description. It animates in with the headline.', type: '(slide, index) => ReactNode' },
+  }}
+/>
+
+All other props go to the root `<section>`, which has `aria-roledescription="carousel"`. The arrow
+keys move between slides while focus is inside it, and the current slide is announced politely
+unless autoplay is running.

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { getRegistryItems } from '@/lib/registry';
+import { getItemDocsSection, getRegistryItems } from '@/lib/registry';
 import { docsRoute } from '@/lib/shared';
 
 /** Table of every registry item, used on the Components index docs page. */
@@ -24,7 +24,7 @@ export function ComponentsList() {
         {items.map((item) => (
           <tr key={item.name}>
             <td>
-              <Link href={`${docsRoute}/components/${item.name}`}>{item.title ?? item.name}</Link>
+              <Link href={`${docsRoute}/${getItemDocsSection(item)}/${item.name}`}>{item.title ?? item.name}</Link>
             </td>
             <td>{item.description}</td>
             <td>

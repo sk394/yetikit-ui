@@ -1,0 +1,117 @@
+---
+title: clamp()
+description: One line that sizes text for every screen. How clamp() picks between a minimum, a preferred value and a maximum, drawn on a graph.
+---
+
+Responsive font sizes used to take a media query per breakpoint: 28px on phones, 36px on tablets, 48px on
+desktops, with a jump at each step. `clamp()` replaces all of that with one line that grows smoothly with the
+screen:
+
+```css
+h1 {
+  font-size: clamp(1.75rem, 1rem + 4vw, 3rem);
+  /*               MIN      PREFERRED   MAX */
+}
+```
+
+It reads: _"aim for `1rem + 4vw`, but never go below `1.75rem` or above `3rem`."_
+
+## The problem it solves
+
+Here's the same headline with a fixed size, a pure viewport size and `clamp()`. Drag the screen narrow and wide.
+
+<ClampScreenLab />
+
+- **`48px`** never changes, so on a phone the headline gets cut off.
+- **`7vw`** follows the screen (`1vw` is 1% of its width), but has no limits: about 22px on a phone, 100px+ on
+  a big monitor.
+- **`clamp()`** follows the screen too, but only between a floor and a ceiling.
+
+## The three values
+
+| Value | Meaning | Usually written in |
+| --- | --- | --- |
+| **MIN** | The smallest it will ever be | `rem` |
+| **PREFERRED** | The size it tries to be; this is the part that scales | `rem + vw` |
+| **MAX** | The largest it will ever be | `rem` |
+
+The browser works out all three, then takes the **middle** one. In math terms
+`clamp(MIN, VAL, MAX)` is `max(MIN, min(VAL, MAX))`.
+
+Here's what that looks like. The x-axis is the screen width, the y-axis is the font size. The dashed lines are
+your three values; the thick line is what you get. Move the sliders, and drag across the graph to change the
+screen:
+
+<ClampGraphLab />
+
+Read the graph from left to right:
+
+1. **Small screens:** the preferred value is below MIN, so MIN wins and the line is flat.
+2. **In between:** the preferred value is between the two, so it wins and the line climbs with the screen.
+3. **Large screens:** the preferred value passes MAX, so MAX wins and the line is flat again.
+
+The **rem part** of the preferred value moves the sloped line up and down. The **vw part** makes it steeper.
+More vw means the text reaches MAX sooner.
+
+## Why `1rem + 4vw` and not just `4vw`
+
+Two reasons to always mix a `rem` into the preferred value:
+
+- **Zoom.** When someone zooms the page, the viewport (in CSS pixels) gets narrower, so pure `vw` text gets
+  _smaller_ or stays put, the opposite of what they asked for. The rem part still grows with zoom and with the
+  user's browser font size. (This is WCAG 1.4.4, Resize Text.)
+- **Control.** `vw` alone only has one dial: the slope. Adding rem gives you a second one, the starting point,
+  so you can hit an exact size at an exact screen width.
+
+Keep MIN and MAX in `rem` too, for the same reason. And keep MAX within about 2.5× of MIN, so a 200% zoom can
+still make the text twice as big.
+
+## Making one from two sizes
+
+You usually know what you want at two screen sizes: "28px on a 360px phone, 56px on a 1280px laptop". That's two
+points on the graph; the preferred value is the straight line through them.
+
+<ClampCalculator />
+
+The math, if you want to do it by hand:
+
+```txt
+slope     = (maxFont − minFont) / (maxScreen − minScreen)
+intercept = minFont − slope × minScreen
+
+preferred = (intercept / 16)rem + (slope × 100)vw
+```
+
+## Not just fonts
+
+`clamp()` works for any length: spacing, widths, gaps, radii.
+
+| Use | Example |
+| --- | --- |
+| Headline | `font-size: clamp(1.75rem, 1rem + 4vw, 3rem)` |
+| Section padding | `padding-block: clamp(2rem, 5vw, 6rem)` |
+| Readable content width | `width: clamp(16rem, 90%, 45rem)` |
+| Grid gap | `gap: clamp(0.75rem, 2vw, 2rem)` |
+| Card corner radius | `border-radius: clamp(0.5rem, 1.5vw, 1rem)` |
+
+`width: clamp(16rem, 90%, 45rem)` is a neat one: 90% of the parent, but never narrower than 16rem or wider than
+45rem. It replaces a `width` + `min-width` + `max-width` trio.
+
+## In Tailwind
+
+Use an arbitrary value. Spaces become underscores:
+
+```html
+<h1 class="text-[clamp(1.75rem,1rem_+_4vw,3rem)]">Hello</h1>
+<section class="py-[clamp(2rem,5vw,6rem)]">…</section>
+```
+
+If you reuse a size, give it a name in your theme instead of repeating it:
+
+```css
+@theme {
+  --text-display: clamp(1.75rem, 1rem + 4vw, 3rem);
+}
+```
+
+Then `text-display` works like any other size.
