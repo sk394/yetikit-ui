@@ -1,0 +1,128 @@
+---
+title: Stagger
+description: Staggers any list of children in with one CSS rule, using sibling-index(). No per-item delays, no JavaScript.
+---
+
+<ComponentPreview name="stagger-demo" description="One component, six uses: letters, a feed, chips, a grid, a menu and a reversed toast stack. Hit Replay to run them again." />
+
+## Installation
+
+<ComponentInstall name="stagger" />
+
+Installing also adds the `stagger-in` `@keyframes` to your CSS file.
+
+## Usage
+
+```tsx
+import { Stagger } from '@/components/ui/stagger';
+```
+
+```tsx
+<Stagger as="ul">
+  {items.map((item) => (
+    <li key={item.id}>{item.name}</li>
+  ))}
+</Stagger>
+
+<Stagger effect="scale" delay={50} className="flex flex-wrap gap-2">…</Stagger>
+<Stagger reverse>…</Stagger>
+```
+
+Every **direct child** is animated. Nothing is passed to the children: no index, no style, no wrapper.
+
+## How it works
+
+The usual way to stagger a list is to write a delay onto every item, either with `:nth-child(1)`,
+`:nth-child(2)`… rules or by passing `style={{ '--i': index }}` from JavaScript. CSS can now ask an
+element where it sits among its siblings with `sibling-index()`, so one rule handles a list of any
+length:
+
+```css
+.stagger > * {
+  animation: stagger-in 0.4s backwards;
+  animation-delay: calc((sibling-index() - 1) * 100ms);
+}
+
+@keyframes stagger-in {
+  from { opacity: 0; translate: 0 0.75rem; }
+}
+```
+
+- `sibling-index()` counts from **1**, so subtracting 1 lets the first item start straight away.
+- `backwards` makes each item sit on the keyframe's `from` frame (hidden) while it waits its turn,
+  so nothing flashes in early. The keyframe only needs a `from`: the `to` is the element's own style.
+- There's no `to`, no per-item class and no JavaScript, so it works in server components.
+
+The component adds three things on top:
+
+```css
+/* maxDelay: long lists don't leave item 40 invisible for 4 seconds */
+animation-delay: min(calc((sibling-index() - 1) * 100ms), 1500ms);
+
+/* reverse: count from the end with sibling-count() */
+animation-delay: calc((sibling-count() - sibling-index()) * 100ms);
+
+/* effect: one keyframe, the starting pose comes from variables */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    translate: var(--stagger-x, 0) var(--stagger-y, 0);
+    scale: var(--stagger-scale, 1);
+    filter: blur(var(--stagger-blur, 0));
+  }
+}
+```
+
+## Items added later
+
+<ComponentPreview name="stagger-live-demo" description="Add tasks to the top or bottom. New items find their own delay; the rest don't replay." />
+
+An item added after the first render reads its position the moment it mounts:
+
+- **Added to the top**, it's sibling 1, so it appears with no delay.
+- **Added to the bottom**, it waits its position's delay. `maxDelay` keeps that short.
+- Items already on screen don't replay, because a CSS animation only runs when an element is created.
+  To replay the whole list, change its `key`.
+
+## Browser support
+
+`sibling-index()` and `sibling-count()` are very new and so far ship in Chromium-based browsers.
+Where they aren't supported the `animation-delay` declaration is dropped, and every child animates in
+at the same moment instead. Nothing breaks and nothing stays hidden, so it's safe to use today.
+Under `prefers-reduced-motion` no animation runs at all.
+
+## When to use it
+
+- **First load of a list, grid or menu**: search results, a feed, dashboard tiles, a dropdown or
+  sidebar opening.
+- **Headlines and hero text**, split into letters or words (give each `display: inline-block`, and an
+  `aria-label` on the parent so screen readers read the whole word).
+- **Lists that grow**: chat messages, notifications, tasks, where new items should arrive with the
+  same motion.
+
+## When not to use it
+
+- **Lists people see again and again**, like a nav they use all day. After the first time it only
+  slows them down.
+- **Long lists**: staggering 200 rows makes people wait. Stagger the first screenful (`maxDelay`
+  does this) or don't stagger at all.
+- **Reordering, filtering or removing items**: this only animates entrances. Use View Transitions or
+  [Motion](https://motion.dev) layout animations for items that move or leave.
+- **Children that aren't direct**: wrapping each item in an extra element (a fragment is fine) makes
+  the wrapper the sibling, so put `Stagger` on the element whose children are the items.
+
+## Props
+
+<TypeTable
+  type={{
+    as: { description: 'The element to render.', type: "'div' | 'ul' | 'ol' | 'nav' | 'section' | 'span' | 'p' | 'h1' | 'h2' | 'h3'", default: "'div'" },
+    effect: { description: 'Starting pose each child animates in from.', type: "'fade-up' | 'fade' | 'scale' | 'slide' | 'blur'", default: "'fade-up'" },
+    delay: { description: 'Gap between one child and the next, in ms.', type: 'number', default: '100' },
+    duration: { description: "Length of each child's animation, in ms.", type: 'number', default: '400' },
+    maxDelay: { description: 'Longest any child waits, in ms.', type: 'number', default: '1500' },
+    reverse: { description: 'Start from the last child instead of the first.', type: 'boolean', default: 'false' },
+  }}
+/>
+
+All other props are forwarded to the element. Override the easing with `[--stagger-ease:…]` in
+`className`.

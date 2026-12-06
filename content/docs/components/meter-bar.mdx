@@ -1,0 +1,80 @@
+---
+title: Meter Bar
+description: A native <meter> gauge styled with Tailwind, coloured by the browser's good, okay and bad bands, with a CSS fill animation.
+---
+
+<ComponentPreview name="meter-bar-demo" description="Drag the slider: the browser moves the storage meter from green to amber to red on its own." />
+
+## Installation
+
+<ComponentInstall name="meter-bar" />
+
+Installing also adds the `bar-fill` `@keyframes` to your CSS file.
+
+## Usage
+
+```tsx
+import { MeterBar } from '@/components/ui/meter-bar';
+```
+
+```tsx
+{/* Lower is better: under 60 is good, 60–85 okay, above 85 bad. */}
+<label htmlFor="disk">Storage</label>
+<MeterBar id="disk" value={42} low={60} high={85} optimum={0} />
+
+{/* Higher is better. */}
+<MeterBar aria-label="Battery" value={92} low={20} high={60} optimum={100} />
+```
+
+## `<meter>` vs `<progress>`
+
+Use [Progress Bar](/docs/components/progress-bar) for a task that's moving towards done (an upload, a
+multi-step form). Use `<meter>` for a measurement inside a known range: disk usage, a password-strength
+score, battery, a rating. Screen readers announce it as a meter with its value.
+
+## How it works
+
+You never pass a colour. `low`, `high` and `optimum` split the range into three bands, and the browser
+works out which band `value` falls in relative to `optimum`. Each band is a different pseudo-element,
+so the component only colours them:
+
+```css
+meter { appearance: none; background: var(--secondary); border-radius: 9999px; }
+meter::-webkit-meter-bar { background: none; border: 0; height: 0.5rem; }
+
+meter::-webkit-meter-optimum-value        { background: none var(--color-emerald-500); }  /* good */
+meter::-webkit-meter-suboptimum-value     { background: none var(--color-amber-500); }    /* okay */
+meter::-webkit-meter-even-less-good-value { background: none var(--destructive); }        /* bad  */
+
+/* Firefox: one fill, with band pseudo-classes on the element. */
+meter:-moz-meter-optimum::-moz-meter-bar         { background: var(--color-emerald-500); }
+meter:-moz-meter-sub-optimum::-moz-meter-bar     { background: var(--color-amber-500); }
+meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--color-destructive); }
+
+/* The fill grows in, and value changes within a band ease. */
+meter::-webkit-meter-optimum-value {
+  transform-origin: left;
+  animation: bar-fill 700ms ease-out;
+  transition: width 500ms ease-out;
+}
+```
+
+The native fills are drawn with a `background-image` gradient, so `background: none` clears it before
+the colour applies. Because each band is a separate pseudo-element, crossing into a new band replays
+the grow-in rather than transitioning. Animations turn off under `prefers-reduced-motion`.
+
+## Props
+
+<TypeTable
+  type={{
+    value: { description: 'The measured value.', type: 'number', required: true },
+    min: { description: 'Lower bound of the range.', type: 'number', default: '0' },
+    max: { description: 'Upper bound of the range.', type: 'number', default: '100' },
+    low: { description: 'Upper end of the low band.', type: 'number' },
+    high: { description: 'Lower end of the high band.', type: 'number' },
+    optimum: { description: 'The best value. Decides which band counts as good.', type: 'number' },
+    size: { description: 'Bar height.', type: "'sm' | 'default' | 'lg'", default: "'default'" },
+  }}
+/>
+
+All other props are forwarded to the `<meter>` element.

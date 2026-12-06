@@ -1,0 +1,136 @@
+---
+title: Gliding Pills
+description: A hover pill that glides between links, tabs and list items using CSS anchor positioning, with no JavaScript measuring.
+---
+
+<ComponentPreview name="gliding-pills-demo" description="Move across the nav: the pill glides under your cursor and settles back on the current page when you leave." />
+
+## Installation
+
+<ComponentInstall name="gliding-pills" />
+
+## Usage
+
+```tsx
+import { GlidingPills, GlidingPillsItem } from '@/components/ui/gliding-pills';
+```
+
+```tsx
+<GlidingPills render={<nav aria-label="Main" />}>
+  <GlidingPillsItem render={<a href="/research" />}>Research</GlidingPillsItem>
+  <GlidingPillsItem render={<a href="/products" />} active aria-current="page">
+    Products
+  </GlidingPillsItem>
+  <GlidingPillsItem render={<a href="/company" />}>Company</GlidingPillsItem>
+</GlidingPills>
+```
+
+Both parts take a [`render`](https://base-ui.com/react/utils/use-render) prop, so the root can be a
+`<nav>`, `<ul>` or a Tabs list, and an item can be a link, a button or a tab.
+
+## Examples
+
+### Tabs
+
+Render the root as a Base UI `Tabs.List` and each item as a `Tabs.Tab`. The tab sets `data-active` on
+the selected tab, so the pill rests there without you passing `active`.
+
+<ComponentPreview name="gliding-pills-tabs-demo" />
+
+```tsx
+<Tabs.Root defaultValue="overview">
+  <GlidingPills variant="solid" render={<Tabs.List />}>
+    <GlidingPillsItem render={<Tabs.Tab value="overview" />}>Overview</GlidingPillsItem>
+    <GlidingPillsItem render={<Tabs.Tab value="usage" />}>Usage</GlidingPillsItem>
+  </GlidingPills>
+</Tabs.Root>
+```
+
+### Lists
+
+The pill follows all four edges, so it glides vertically too. Items can be nested anywhere inside
+the root, for example in `<li>` elements.
+
+<ComponentPreview name="gliding-pills-list-demo" />
+
+### Grid
+
+Anchoring works in two dimensions. In a grid the pill glides diagonally, with the same CSS.
+
+<ComponentPreview name="gliding-pills-grid-demo" />
+
+## How it works
+
+The old way was to listen for `pointerenter`, call `getBoundingClientRect()` on the link, and write
+its position and width into a transform. Here nothing measures anything. It uses
+[CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning):
+
+```css
+/* Whichever item is hovered gets the anchor name. */
+nav a:hover {
+  anchor-name: --pill;
+}
+
+/* The pill is the nav's ::before. Its edges are wherever the name is. */
+nav::before {
+  position: absolute;
+  position-anchor: --pill;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  transition: inset 0.4s;
+}
+```
+
+Hover a different link and the anchor name jumps to it. The pill's edges are ordinary `inset`
+values, so the plain transition turns that jump into a glide.
+
+The component adds a few details:
+
+- **Resting place.** At rest, the item with `data-active` holds the name. While another item is hovered
+  or focused, the active item drops it and the hovered one takes it. With nothing to sit on, the pill fades out.
+- **One name per instance.** Anchor names are global to the page, so each root gets its own from
+  `useId`, passed as `--pill-anchor`.
+- **Keyboard.** `:focus-visible` counts as hover, so tabbing through the items moves the pill too.
+- **Underline.** The `underline` variant moves the top edge to `calc(anchor(bottom) - 2px)`.
+- **Fallback.** In browsers without anchor positioning there is no pill, and each item shows the pill
+  colour as its own hover and active background.
+- Under `prefers-reduced-motion` the pill jumps instead of gliding.
+
+Keep items flush (no `gap` between them, use padding instead). Over a gap no item is hovered, so the
+pill would head back to the active item before reaching the next one.
+
+## Theming
+
+Set these on the root with classes, for example `className="[--pill-radius:9999px] [--pill-duration:250ms]"`.
+
+| Variable | What it sets |
+| --- | --- |
+| `--pill-bg` | The pill's colour. |
+| `--pill-radius` | The pill's corner radius, also used by the items' focus ring. |
+| `--pill-fg` | Text colour of the item under the pill. |
+| `--pill-item-fg` | Text colour of the other items. |
+| `--pill-duration` | How long the glide takes. Default `400ms`. |
+
+## Props
+
+### GlidingPills
+
+<TypeTable
+  type={{
+    variant: { description: 'How the pill is drawn.', type: "'soft' | 'solid' | 'underline'", default: "'soft'" },
+    render: { description: 'Replace the root element, e.g. `<nav />` or `<Tabs.List />`.', type: 'ReactElement | function' },
+  }}
+/>
+
+### GlidingPillsItem
+
+<TypeTable
+  type={{
+    active: {
+      description: 'Rest the pill here when nothing is hovered. Pair it with `aria-current` or `aria-selected`.',
+      type: 'boolean',
+    },
+    render: { description: 'Replace the item element, e.g. `<a href="…" />` or `<Tabs.Tab value="…" />`.', type: 'ReactElement | function', default: '<button />' },
+  }}
+/>
+
+All other props are forwarded to the rendered element.

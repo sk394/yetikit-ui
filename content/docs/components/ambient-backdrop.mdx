@@ -1,0 +1,176 @@
+---
+title: Ambient Backdrop
+description: Soft, blurred colour blobs that drift behind any content and speed up on demand. Blurred once, animated only with GPU-friendly transforms.
+---
+
+<ComponentPreview name="ambient-backdrop-demo" description="Type to speed the blobs up. Send, and they rush while the reply is on its way, then settle." />
+
+## When to use it
+
+- **AI and chat surfaces.** A quiet sign that something is alive: drift while idle, rush while the user types or a reply streams.
+- **Hero sections, empty states and onboarding.** Colour and depth without an image or video to download.
+- **Feedback for a moment, not a state.** "Message sent", "generating", "processing": short bursts of energy tied to a user action.
+- **Large, mostly static areas.** One blurred layer moving on the GPU is cheap, even full-screen on a phone.
+
+## When not to use it
+
+- **Behind dense text, tables or forms.** Moving colour under small text hurts contrast and readability. Keep blobs behind headings, bubbles with their own background, or empty space.
+- **Many instances at once.** Every backdrop is its own composited layer. One per screen is the sweet spot; a grid of cards each with its own is not.
+- **As the only signal of status.** Speed changes are invisible to screen readers and easy to miss. Pair it with text ("Thinking…") or a spinner.
+- **Long-running or permanent "boost".** It's meant to burst. Fast motion that never stops is distracting and works against users who are sensitive to motion.
+- **When the brand calls for calm.** Banking, healthcare, legal: motion behind content can read as noise.
+
+## Installation
+
+<ComponentInstall name="ambient-backdrop" />
+
+Installing also adds the `ambient-drift` `@keyframes` and the `@property --ab-fast` rule to your CSS file.
+
+## Usage
+
+```tsx
+import { AmbientBackdrop } from '@/components/ui/ambient-backdrop';
+```
+
+```tsx
+<AmbientBackdrop className="min-h-dvh bg-background" boost={isStreaming}>
+  <Chat />
+</AmbientBackdrop>
+```
+
+Children render above the blobs. The backdrop is a plain wrapper, so give it a size, a background
+and a border radius like any other `div`; the blob layer inherits the radius and clips to it.
+
+### Speeding it up
+
+There are three ways to boost, and you can mix them:
+
+```tsx
+// 1. A prop. Toggle it from state: while a response streams, or on every keystroke.
+<AmbientBackdrop boost={isTyping || isStreaming}>…</AmbientBackdrop>
+
+// 2. CSS only. Any descendant with data-ambient-boost boosts it while :active (pressed).
+<AmbientBackdrop>
+  <button data-ambient-boost>Send</button>
+</AmbientBackdrop>
+
+```
+
+```css
+/* 3. Your own selectors: set --ab-fast to 1 on the layer, and drop the release delay. */
+.chat:has(textarea:focus) [data-slot='ambient-backdrop-layer'] {
+  --ab-fast: 1;
+  transition: none;
+}
+```
+
+When a boost ends the blobs stay fast for `hold` ms (2s by default), so a quick keystroke or tap
+still reads as a burst. Pressing a button with the keyboard doesn't fire `:active` in every
+browser, so for a form's submit, pair `data-ambient-boost` with the `boost` prop.
+
+<ComponentPreview name="ambient-backdrop-hero-demo" description="The same component as a quiet hero. Server component, no state: the button boosts it with CSS alone." />
+
+### Customising
+
+```tsx
+// Any number of blobs; strings are placed automatically, objects place themselves.
+<AmbientBackdrop
+  colors={['#60a5fa99', { color: '#f472b6', x: 80, y: 20, size: 25 }]}
+  duration={14}
+  boostDuration={3}
+  blur={40}
+/>
+
+// Shape the drift with variables.
+<AmbientBackdrop className="[--ab-x:-15%] [--ab-y:5%] [--ab-rotate:-40deg] [--ab-scale:1.4]" />
+```
+
+Use colours with alpha (`#60a5fa80`, `oklch(0.7 0.15 250 / 0.5)`, `color-mix(…)`) to soften the
+blobs against your background, or theme tokens like `var(--primary)` to follow light and dark mode.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `--ab-duration` | `9s` | One calm drift cycle. Same as `duration`. |
+| `--ab-boost-duration` | `2s` | One drift cycle while boosted. Same as `boostDuration`. |
+| `--ab-hold` | `2s` | How long the boost lingers. Same as `hold`. |
+| `--ab-blur` | `60px` | Blur radius. Same as `blur`. |
+| `--ab-overscan` | `20%` | How far the blurred layer extends past the edges, so you never see one. |
+| `--ab-x`, `--ab-y` | `10%`, `-8%` | Where the layer drifts to before it turns back. |
+| `--ab-rotate` | `25deg` | How far it turns. |
+| `--ab-scale` | `1.2` | How much it grows. |
+
+## How it works
+
+A 60-second blur that's constantly moving would melt a phone, but only if you animate the blur.
+Instead, blur once and leave it. Then animate only `translate`, `rotate` and `scale`, which run on
+the GPU. The browser has one blurred image to slide around, rather than re-blurring 60 times a second.
+
+```css
+@property --ab-fast {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Releasing the boost waits 2s, then snaps back. */
+  transition: --ab-fast 0s 2s;
+}
+
+.backdrop:has([data-ambient-boost]:active) .layer,
+.backdrop[data-boost] .layer {
+  --ab-fast: 1;
+  transition: none;
+}
+
+.layer::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 30% 40%, #60a5fa, transparent 35%),
+    radial-gradient(circle at 70% 60%, #c084fc, transparent 35%);
+  filter: blur(60px); /* painted once */
+  animation: ambient-drift calc(9s - 7s * var(--ab-fast)) ease-in-out infinite alternate;
+}
+
+@keyframes ambient-drift {
+  to {
+    translate: 10% -8%;
+    rotate: 25deg;
+    scale: 1.2;
+  }
+}
+```
+
+The duration is `calc(9s - 7s * var(--ab-fast))`: 9s when calm, 2s when boosted. The interesting
+part is `@property`. An ordinary custom property can't transition, so it would flip back the instant
+the button is released. Registered as a `<number>`, it honours `transition: --ab-fast 0s 2s`, a
+zero-length transition with a 2s delay, which is a timer written in CSS.
+
+Changing an animation's duration mid-flight makes the browser recompute where it is in the cycle, so
+the blobs jump a little when the speed changes. Under a 60px blur that reads as a surge rather than a
+glitch.
+
+This works in all major browsers: `@property`, individual transform properties and `:has()` are all
+Baseline. `paused` (and `prefers-reduced-motion`) sets `animation-play-state: paused`, so the blobs
+freeze where they are instead of snapping back to the start.
+
+## Props
+
+<TypeTable
+  type={{
+    colors: { description: 'Blob colours, or `{ color, x, y, size }` objects. Any number.', type: 'AmbientBlob[]', default: "['#60a5fa', '#c084fc', '#f472b6']" },
+    boost: { description: 'Speed the blobs up. They stay fast for `hold` ms after it turns off.', type: 'boolean', default: 'false' },
+    paused: { description: 'Freeze the blobs where they are.', type: 'boolean', default: 'false' },
+    duration: { description: 'One calm drift cycle, in seconds.', type: 'number', default: '9' },
+    boostDuration: { description: 'One drift cycle while boosted, in seconds.', type: 'number', default: '2' },
+    hold: { description: 'How long the boost lingers after it ends, in ms.', type: 'number', default: '2000' },
+    blur: { description: 'Blur radius, in px.', type: 'number', default: '60' },
+  }}
+/>
+
+The blob layer is `aria-hidden` and ignores the pointer. All other props are forwarded to the root `div`.

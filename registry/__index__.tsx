@@ -11,11 +11,155 @@ export type DemoEntry = {
 };
 
 export const Index: Record<string, DemoEntry> = {
+  'ambient-backdrop-demo': {
+    name: 'ambient-backdrop-demo',
+    path: 'registry/examples/ambient-backdrop-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/ambient-backdrop-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'ambient-backdrop-hero-demo': {
+    name: 'ambient-backdrop-hero-demo',
+    path: 'registry/examples/ambient-backdrop-hero-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/ambient-backdrop-hero-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-actions-demo': {
+    name: 'animated-icon-actions-demo',
+    path: 'registry/examples/animated-icon-actions-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-actions-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-demo': {
+    name: 'animated-icon-demo',
+    path: 'registry/examples/animated-icon-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-host-demo': {
+    name: 'animated-icon-host-demo',
+    path: 'registry/examples/animated-icon-host-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-host-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-playground-demo': {
+    name: 'animated-icon-playground-demo',
+    path: 'registry/examples/animated-icon-playground-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-playground-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-styles-demo': {
+    name: 'animated-icon-styles-demo',
+    path: 'registry/examples/animated-icon-styles-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-styles-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'animated-icon-triggers-demo': {
+    name: 'animated-icon-triggers-demo',
+    path: 'registry/examples/animated-icon-triggers-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/animated-icon-triggers-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
   'animated-number-demo': {
     name: 'animated-number-demo',
     path: 'registry/examples/animated-number-demo.tsx',
     component: React.lazy(() =>
       import('@/registry/examples/animated-number-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'avatar-stack-animate-demo': {
+    name: 'avatar-stack-animate-demo',
+    path: 'registry/examples/avatar-stack-animate-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/avatar-stack-animate-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'avatar-stack-clip-demo': {
+    name: 'avatar-stack-clip-demo',
+    path: 'registry/examples/avatar-stack-clip-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/avatar-stack-clip-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'avatar-stack-demo': {
+    name: 'avatar-stack-demo',
+    path: 'registry/examples/avatar-stack-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/avatar-stack-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'avatar-stack-expand-demo': {
+    name: 'avatar-stack-expand-demo',
+    path: 'registry/examples/avatar-stack-expand-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/avatar-stack-expand-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'avatar-stack-tooltip-demo': {
+    name: 'avatar-stack-tooltip-demo',
+    path: 'registry/examples/avatar-stack-tooltip-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/avatar-stack-tooltip-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'backlight-demo': {
+    name: 'backlight-demo',
+    path: 'registry/examples/backlight-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/backlight-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'collapsing-header-demo': {
+    name: 'collapsing-header-demo',
+    path: 'registry/examples/collapsing-header-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/collapsing-header-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'connected-button-group-demo': {
+    name: 'connected-button-group-demo',
+    path: 'registry/examples/connected-button-group-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/connected-button-group-demo').then((mod) => ({
         default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
       })),
     ),
@@ -29,11 +173,209 @@ export const Index: Record<string, DemoEntry> = {
       })),
     ),
   },
+  'expanding-cards-hero-demo': {
+    name: 'expanding-cards-hero-demo',
+    path: 'registry/examples/expanding-cards-hero-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/expanding-cards-hero-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'floating-input-demo': {
+    name: 'floating-input-demo',
+    path: 'registry/examples/floating-input-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/floating-input-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'floating-input-outlined-demo': {
+    name: 'floating-input-outlined-demo',
+    path: 'registry/examples/floating-input-outlined-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/floating-input-outlined-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'gliding-pills-demo': {
+    name: 'gliding-pills-demo',
+    path: 'registry/examples/gliding-pills-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/gliding-pills-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'gliding-pills-grid-demo': {
+    name: 'gliding-pills-grid-demo',
+    path: 'registry/examples/gliding-pills-grid-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/gliding-pills-grid-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'gliding-pills-list-demo': {
+    name: 'gliding-pills-list-demo',
+    path: 'registry/examples/gliding-pills-list-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/gliding-pills-list-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'gliding-pills-tabs-demo': {
+    name: 'gliding-pills-tabs-demo',
+    path: 'registry/examples/gliding-pills-tabs-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/gliding-pills-tabs-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'material-symbol-axes-demo': {
+    name: 'material-symbol-axes-demo',
+    path: 'registry/examples/material-symbol-axes-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/material-symbol-axes-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'material-symbol-demo': {
+    name: 'material-symbol-demo',
+    path: 'registry/examples/material-symbol-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/material-symbol-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'meter-bar-demo': {
+    name: 'meter-bar-demo',
+    path: 'registry/examples/meter-bar-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/meter-bar-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'odometer-demo': {
+    name: 'odometer-demo',
+    path: 'registry/examples/odometer-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/odometer-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'optimized-image-demo': {
+    name: 'optimized-image-demo',
+    path: 'registry/examples/optimized-image-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/optimized-image-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'premium-button-demo': {
+    name: 'premium-button-demo',
+    path: 'registry/examples/premium-button-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/premium-button-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'progress-bar-demo': {
+    name: 'progress-bar-demo',
+    path: 'registry/examples/progress-bar-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/progress-bar-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'shoppable-video-demo': {
+    name: 'shoppable-video-demo',
+    path: 'registry/examples/shoppable-video-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/shoppable-video-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'snap-carousel-demo': {
+    name: 'snap-carousel-demo',
+    path: 'registry/examples/snap-carousel-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/snap-carousel-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'snap-carousel-focus-demo': {
+    name: 'snap-carousel-focus-demo',
+    path: 'registry/examples/snap-carousel-focus-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/snap-carousel-focus-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'snap-carousel-multiple-demo': {
+    name: 'snap-carousel-multiple-demo',
+    path: 'registry/examples/snap-carousel-multiple-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/snap-carousel-multiple-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'sprite-demo': {
+    name: 'sprite-demo',
+    path: 'registry/examples/sprite-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/sprite-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'stagger-demo': {
+    name: 'stagger-demo',
+    path: 'registry/examples/stagger-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/stagger-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'stagger-live-demo': {
+    name: 'stagger-live-demo',
+    path: 'registry/examples/stagger-live-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/stagger-live-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
   'stat-card-demo': {
     name: 'stat-card-demo',
     path: 'registry/examples/stat-card-demo.tsx',
     component: React.lazy(() =>
       import('@/registry/examples/stat-card-demo').then((mod) => ({
+        default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
+      })),
+    ),
+  },
+  'voice-orb-demo': {
+    name: 'voice-orb-demo',
+    path: 'registry/examples/voice-orb-demo.tsx',
+    component: React.lazy(() =>
+      import('@/registry/examples/voice-orb-demo').then((mod) => ({
         default: (mod.default ?? Object.values(mod)[0]) as React.ComponentType,
       })),
     ),

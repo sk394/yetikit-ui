@@ -8,28 +8,508 @@
       "type": "registry:ui",
       "title": "Stat Card",
       "description": "A KPI card with a value, an optional trend delta and an icon slot.",
-      "categories": ["cards", "dashboard"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["card"],
-      "files": [{ "path": "registry/ui/stat-card.tsx", "type": "registry:ui" }]
+      "categories": [
+        "cards",
+        "dashboard"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "card"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/stat-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "animated-number",
       "type": "registry:ui",
       "title": "Animated Number",
       "description": "Counts up to a value with an eased animation when it scrolls into view.",
-      "categories": ["animation"],
-      "files": [{ "path": "registry/ui/animated-number.tsx", "type": "registry:ui" }]
+      "categories": [
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/animated-number.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "data-table",
       "type": "registry:ui",
       "title": "Data Table",
       "description": "A typed data table with global search, column sorting and pagination.",
-      "categories": ["data", "advanced"],
-      "dependencies": ["lucide-react"],
-      "registryDependencies": ["table", "button", "input"],
-      "files": [{ "path": "registry/ui/data-table.tsx", "type": "registry:ui" }]
+      "categories": [
+        "data",
+        "advanced"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "table",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/data-table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:ui",
+      "title": "Avatar Stack",
+      "description": "An overlapping avatar group with shadcn and hover-to-expand variants, interactive tooltips, clipping to +N and motion springs.",
+      "categories": [
+        "avatars",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/avatar-stack.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "avatar"
+      ]
+    },
+    {
+      "name": "connected-button-group",
+      "type": "registry:ui",
+      "title": "Connected Button Group",
+      "description": "A segmented row of radio buttons where the pick turns into a pill and the corners tighten when you press. Pure CSS.",
+      "categories": [
+        "buttons",
+        "forms"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/connected-button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "snap-carousel",
+      "type": "registry:ui",
+      "title": "Snap Carousel",
+      "description": "A zero-JavaScript carousel built on scroll snap, CSS scroll markers, native scroll buttons and anchor positioning.",
+      "categories": [
+        "carousel",
+        "layout"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/snap-carousel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes snap-focus": {
+          "0%, 100%": {
+            "scale": "0.8",
+            "opacity": "0.5"
+          },
+          "50%": {
+            "scale": "1",
+            "opacity": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress Bar",
+      "description": "A native <progress> element styled with Tailwind: CSS transitions on value changes, plus indeterminate and striped animations.",
+      "categories": [
+        "feedback",
+        "forms"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/progress-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes bar-fill": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        },
+        "@keyframes bar-indeterminate": {
+          "from": {
+            "background-position": "-70% 0"
+          },
+          "to": {
+            "background-position": "170% 0"
+          }
+        },
+        "@keyframes bar-stripes": {
+          "to": {
+            "background-position": "1rem 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "meter-bar",
+      "type": "registry:ui",
+      "title": "Meter Bar",
+      "description": "A native <meter> gauge styled with Tailwind, coloured by the browser's good / okay / bad bands, with a CSS fill animation.",
+      "categories": [
+        "feedback",
+        "data"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/meter-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes bar-fill": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "voice-orb",
+      "type": "registry:ui",
+      "title": "Voice Orb",
+      "description": "A CSS-only AI voice orb: two oversized conic gradients, blurred and counter-rotating behind a circular window.",
+      "categories": [
+        "animation",
+        "ai"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/voice-orb.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes orb-spin": {
+          "to": {
+            "rotate": "1turn"
+          }
+        }
+      }
+    },
+    {
+      "name": "floating-input",
+      "type": "registry:ui",
+      "title": "Floating Input",
+      "description": "A filled text field whose label floats up on focus and whose underline grows from the centre. CSS only.",
+      "categories": [
+        "forms",
+        "inputs"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/floating-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sprite",
+      "type": "registry:ui",
+      "title": "Sprite",
+      "description": "A sprite-sheet animation that is one div and one background image, snapped frame to frame with CSS steps().",
+      "categories": [
+        "animation",
+        "media"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sprite.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes sprite-run": {
+          "to": {
+            "background-position-x": "calc(var(--sprite-w) * var(--sprite-frames) * -1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "shoppable-video",
+      "type": "registry:ui",
+      "title": "Shoppable Video",
+      "description": "A native video with a timed, tappable product overlay. No SDK: products appear between their start and end seconds and link to their pages.",
+      "categories": [
+        "media",
+        "commerce"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/shoppable-video.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsing-header",
+      "type": "registry:ui",
+      "title": "Collapsing Header",
+      "description": "A large app bar that shrinks to a compact one as you scroll, driven by a CSS scroll timeline. No scroll listener.",
+      "categories": [
+        "navigation",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/collapsing-header.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes header-collapse": {
+          "to": {
+            "height": "var(--header-collapsed)",
+            "padding-bottom": "0.75rem",
+            "box-shadow": "0 1px 0 0 var(--border)"
+          }
+        },
+        "@keyframes header-title-collapse": {
+          "to": {
+            "font-size": "var(--header-title-collapsed)"
+          }
+        },
+        "@keyframes header-fade-out": {
+          "to": {
+            "opacity": "0",
+            "max-height": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "material-symbol",
+      "type": "registry:ui",
+      "title": "Material Symbol",
+      "description": "Icons from the Material Symbols variable font. One glyph that animates from outline to solid by transitioning the FILL axis. No SVG sprites.",
+      "categories": [
+        "icons",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/material-symbol.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stagger",
+      "type": "registry:ui",
+      "title": "Stagger",
+      "description": "Staggers any list of children in with one CSS rule, using sibling-index(). No per-item delays, no JavaScript.",
+      "categories": [
+        "animation",
+        "layout"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/stagger.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@keyframes stagger-in": {
+          "from": {
+            "opacity": "0",
+            "translate": "var(--stagger-x, 0) var(--stagger-y, 0)",
+            "scale": "var(--stagger-scale, 1)",
+            "filter": "blur(var(--stagger-blur, 0))"
+          }
+        }
+      }
+    },
+    {
+      "name": "optimized-image",
+      "type": "registry:ui",
+      "title": "Optimized Image",
+      "description": "A drop-in <img> that serves AVIF, then WebP, then JPEG through a <picture>, rewrites URLs to imgproxy with a responsive srcset, and reserves its box to stop layout shift.",
+      "categories": [
+        "media",
+        "performance"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/optimized-image.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ambient-backdrop",
+      "type": "registry:ui",
+      "title": "Ambient Backdrop",
+      "description": "Soft, blurred colour blobs that drift behind any content and speed up on demand. Blurred once, animated only with GPU-friendly transforms.",
+      "categories": [
+        "animation",
+        "ai"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/ambient-backdrop.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "css": {
+        "@property --ab-fast": {
+          "syntax": "\"<number>\"",
+          "inherits": "true",
+          "initial-value": "0"
+        },
+        "@keyframes ambient-drift": {
+          "to": {
+            "translate": "var(--ab-x) var(--ab-y)",
+            "rotate": "var(--ab-rotate)",
+            "scale": "var(--ab-scale)"
+          }
+        }
+      }
+    },
+    {
+      "name": "odometer",
+      "type": "registry:ui",
+      "title": "Odometer",
+      "description": "Digits that roll like a mechanical counter, in CSS only: a 0\u20139 column behind a one-line window, moved by custom properties with a spring curve. Switch values from CSS with :has(), no JavaScript.",
+      "categories": [
+        "animation",
+        "data"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/odometer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "premium-button",
+      "type": "registry:ui",
+      "title": "Premium Button",
+      "description": "The shadcn (Base UI) button lit from above: a top highlight, a bottom edge, a contact shadow and a glow in its own colour, with a top-to-bottom gradient that flips on press.",
+      "categories": [
+        "buttons",
+        "forms"
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/premium-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "gliding-pills",
+      "type": "registry:ui",
+      "title": "Gliding Pills",
+      "description": "A hover pill that glides between links, tabs and list items using CSS anchor positioning, with no JavaScript measuring.",
+      "categories": [
+        "navigation",
+        "animation"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/gliding-pills.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react"
+      ]
+    },
+    {
+      "name": "backlight",
+      "type": "registry:ui",
+      "title": "Backlight",
+      "description": "An ambient glow in an element's own colours, like YouTube's ambient mode. An SVG filter lights video, images and any DOM; a blurred ::before lights background images. No canvas, no JavaScript.",
+      "categories": [
+        "media",
+        "effects"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/backlight.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-icon",
+      "type": "registry:ui",
+      "title": "Animated Icon",
+      "description": "All 300 useAnimations icons by name, with extra triggers (mount, in-view, manual), icon buttons with toggles, async actions, confirm, badges and variants, and a searchable icon picker.",
+      "categories": [
+        "icons",
+        "animation",
+        "buttons"
+      ],
+      "dependencies": [
+        "react-useanimations"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/animated-icon.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/animated-icon-loaders.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/ui/animated-icon-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expanding-cards-hero",
+      "type": "registry:block",
+      "title": "Expanding Cards Hero",
+      "description": "A full-bleed hero slider: the next thumbnail card grows into the background while the row slides along and the headline rises in.",
+      "categories": [
+        "templates",
+        "hero",
+        "carousel",
+        "animation"
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/templates/expanding-cards-hero.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

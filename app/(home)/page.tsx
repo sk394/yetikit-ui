@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { RegistryGallery } from '@/components/registry-gallery';
 import { Button } from '@/components/ui/button';
-import { getRegistryCategories, getRegistryItems } from '@/lib/registry';
+import { getItemDocsSection, getRegistryCategories, getRegistryItems } from '@/lib/registry';
 import { appDescription, appName, docsRoute, githubUrl } from '@/lib/shared';
 
 export default function HomePage() {
@@ -11,6 +11,7 @@ export default function HomePage() {
     title: item.title ?? item.name,
     description: item.description,
     categories: item.categories ?? [],
+    section: getItemDocsSection(item),
   }));
 
   return (

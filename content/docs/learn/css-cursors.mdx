@@ -1,0 +1,127 @@
+---
+title: CSS Cursors
+description: The cursor is a hint about what a click will do. Twelve cursors worth knowing, each in a demo you can hover, click and drag, plus custom cursors and their hotspot.
+---
+
+The cursor tells people what will happen **before** they click: a hand means "this does something", an I-beam
+means "you can select this", a ✕ means "not right now". One CSS property controls it:
+
+```css
+.thing { cursor: pointer; }
+```
+
+Hover each card to see its cursor:
+
+<CursorGallery />
+
+## Link, text and help
+
+<CursorBasicsDemo />
+
+- **`pointer`**: links get it automatically. Add it yourself to anything else that acts on click, like a whole
+  clickable card.
+- **`text`**: the browser already shows it over text and inputs. You rarely set it, except to bring it back on
+  something that removed it.
+- **`help`**: a hint that hovering will explain something, usually together with a `title` or a tooltip.
+
+<Callout type="info">
+  Tailwind v4 changed buttons to `cursor: default`, matching native apps, where buttons don't show a hand. If
+  you want the hand back on every button, add it in your base styles:
+  `button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }`
+</Callout>
+
+## Loading: wait and progress
+
+<CursorLoadingDemo />
+
+`wait` is the spinner (or hourglass): nothing will respond. `progress` is the arrow _with_ a spinner: something
+is happening, but you can keep using the page. Most web loading is `progress`.
+
+## Disabled: not-allowed
+
+<CursorDisabledDemo />
+
+`pointer-events: none` stops an element from receiving the mouse at all, and that includes its cursor. If you
+use both, the `not-allowed` never shows.
+
+## Drag, dragging and move
+
+<CursorDragDemo />
+
+Switch between the two hands as the drag starts and ends:
+
+```css
+.card { cursor: grab; }
+.card:active,
+.card[data-dragging] { cursor: grabbing; }
+```
+
+`:active` works for a quick press. For a real drag, set an attribute while it lasts, because the pointer can
+leave the element mid-drag.
+
+## Resize: col-resize
+
+<CursorResizeDemo />
+
+`col-resize` and `row-resize` are for dividers between panels. For resizing a box from an edge or corner there
+is a family of direction cursors: `ew-resize`, `ns-resize`, `nwse-resize`, `nesw-resize`.
+
+## Zoom: zoom-in and zoom-out
+
+<CursorZoomDemo />
+
+## Precise: crosshair
+
+<CursorCrosshairDemo />
+
+## Custom cursors
+
+Any image can be a cursor. The full syntax has three parts:
+
+```css
+.canvas {
+  cursor: url("/cursors/pencil.svg") 3 29, auto;
+  /*      the image                 hotspot  fallback */
+}
+```
+
+- **The image.** SVG or PNG. Keep it at 32×32 or smaller: browsers ignore cursors much bigger than that (the
+  hard limit is 128×128), and big cursors cover what people are pointing at.
+- **The hotspot**, `x y` in the image's pixels: the exact point that clicks. Leave it out and it's `0 0`, the
+  top-left corner.
+- **The fallback**, a keyword, required. If the image doesn't load, this is the cursor people get.
+
+The hotspot is what people get wrong. Try clicking the dot with each setting:
+
+<CursorHotspotLab />
+
+The pencil looks the same each time, but only the hotspot at its tip lands where you aim. With `16 16` the
+click registers in the middle of the pencil, and with no hotspot at its top-left corner.
+
+## Rules of thumb
+
+- **Match the cursor to what a click does.** A hand on something that does nothing makes people click it.
+- **Don't hide the cursor** (`cursor: none`) unless you draw a replacement, like a game or a drawing app.
+- **Touch screens have no cursor.** Never rely on it as the only hint: disabled things should also look
+  disabled, and loading should show a spinner.
+- **Give cursors to the whole target.** If the hit area is bigger than the icon (a resize handle, a card),
+  put the cursor on the hit area.
+
+## Quick reference
+
+| Name | CSS | Tailwind | For |
+| --- | --- | --- | --- |
+| Link | `pointer` | `cursor-pointer` | Things that act on click |
+| Text | `text` | `cursor-text` | Selectable or editable text |
+| Help | `help` | `cursor-help` | Hover to explain |
+| Loading | `wait` / `progress` | `cursor-wait` / `cursor-progress` | Busy / working in the background |
+| Disabled | `not-allowed` | `cursor-not-allowed` | Can't be used right now |
+| Drag | `grab` | `cursor-grab` | Can be picked up |
+| Dragging | `grabbing` | `cursor-grabbing` | Being held |
+| Move | `move` | `cursor-move` | Moves in any direction |
+| Zoom | `zoom-in` / `zoom-out` | `cursor-zoom-in` / `cursor-zoom-out` | Click to enlarge / shrink |
+| Resize | `col-resize` / `row-resize` | `cursor-col-resize` / `cursor-row-resize` | Dividers between panels |
+| Precise | `crosshair` | `cursor-crosshair` | Picking an exact pixel |
+| Custom | `url(…) x y, auto` | `cursor-[url(/c.svg)_3_29,auto]` | Your own image |
+| Default | `default` | `cursor-default` | The plain arrow |
+| None | `none` | `cursor-none` | Hidden (draw your own) |

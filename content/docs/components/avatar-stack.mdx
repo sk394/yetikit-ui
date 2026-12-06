@@ -1,0 +1,128 @@
+---
+title: Avatar Stack
+description: An overlapping avatar group with shadcn and hover-to-expand variants, interactive tooltips, clipping to +N and motion springs.
+---
+
+<ComponentPreview name="avatar-stack-tooltip-demo" description="Hover an avatar (or tab to it) and remove the contact from its tooltip." />
+
+## Installation
+
+<ComponentInstall name="avatar-stack" />
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { AvatarStack, AvatarStackItem } from '@/components/ui/avatar-stack';
+```
+
+```tsx
+<AvatarStack variant="expand" lift clip={5}>
+  {users.map((user) => (
+    <AvatarStackItem key={user.id} tooltip={user.name}>
+      <Avatar>
+        <AvatarImage src={user.src} alt={user.name} />
+        <AvatarFallback>{user.initials}</AvatarFallback>
+      </Avatar>
+    </AvatarStackItem>
+  ))}
+</AvatarStack>
+```
+
+Plain `Avatar` children work too. They're wrapped in an `AvatarStackItem` for you. Use `AvatarStackItem` yourself when you need a tooltip.
+
+## Variants
+
+### Default
+
+The official shadcn pattern: a fixed `-space-x-2` overlap, with a `ring-background` around each avatar that cuts it out from the one behind.
+
+<ComponentPreview name="avatar-stack-demo" />
+
+### Expand
+
+A pure CSS trick. Every avatar after the first gets a negative inline margin (`-1rem` at the default size), and that margin transitions back to `0` while the stack is hovered or holds keyboard focus, so it fans out:
+
+```css
+.stack > * + * { margin-inline-start: -1rem; transition: margin 0.3s ease-out; }
+.stack:hover > *,
+.stack:focus-within > * { margin-inline-start: 0; }
+```
+
+<ComponentPreview name="avatar-stack-expand-demo" />
+
+## Tooltip
+
+Pass any React node to `tooltip`. Strings render as a compact label. Elements render on a popover surface that stays open while the pointer is over it, so it can hold buttons, links or a whole contact card. Restyle the surface with `tooltipClassName` and flip it with `tooltipSide="bottom"`.
+
+The tooltip also opens on keyboard focus (`Escape` closes it) and toggles on tap for touch devices.
+
+```tsx
+<AvatarStackItem
+  tooltip={
+    <div className="flex items-center gap-2">
+      {user.name}
+      <Button size="icon-sm" variant="ghost" onClick={() => remove(user.id)}>
+        <Trash2 />
+      </Button>
+    </div>
+  }
+>
+  <Avatar>…</Avatar>
+</AvatarStackItem>
+```
+
+<ComponentPreview name="avatar-stack-tooltip-demo" />
+
+## Clip
+
+With 100 people you rarely want 100 avatars. `clip={10}` renders the first ten and collapses the rest into a `+90` bubble, which can have its own `countTooltip`. If you only fetch the first few people, pass `total` so the count is still right.
+
+```tsx
+<AvatarStack clip={10} countTooltip={(hidden) => `and ${hidden} more`}>
+  {hundredUsers.map(…)}
+</AvatarStack>
+
+<AvatarStack total={100}>{firstFiveUsers.map(…)}</AvatarStack>
+```
+
+<ComponentPreview name="avatar-stack-clip-demo" />
+
+## Animation
+
+There are two hover effects:
+
+- **`lift`** raises the hovered avatar above its neighbours and nudges it up by 10px.
+- **`animate`** switches everything to [`motion/react`](https://motion.dev) springs. Avatars stagger in and out, so a removed contact collapses smoothly. The lift becomes springy. The `expand` variant spreads out with a short spring and a 30ms stagger and scales each avatar to 1.05. On touch screens it spreads only on keyboard focus.
+
+Animations respect the user's reduced-motion setting.
+
+<ComponentPreview name="avatar-stack-animate-demo" />
+
+## Props
+
+### AvatarStack
+
+<TypeTable
+  type={{
+    variant: { description: 'Use `default` for the shadcn overlap or `expand` to fan out on hover and focus.', type: "'default' | 'expand'", default: "'default'" },
+    size: { description: 'Sets the overlap and the `+N` bubble size. Passed down to child `Avatar`s that don’t set their own `size`.', type: "'sm' | 'default' | 'lg'", default: "'default'" },
+    lift: { description: 'Raise and nudge up the hovered or focused avatar.', type: 'boolean', default: 'false' },
+    animate: { description: 'Use motion springs for the entrance, exit, spread and lift.', type: 'boolean', default: 'false' },
+    clip: { description: 'Render at most this many avatars. The rest collapse into a `+N` bubble.', type: 'number' },
+    total: { description: 'Total people when you pass only some of them. Defaults to the number of children.', type: 'number' },
+    countTooltip: { description: 'Tooltip for the `+N` bubble. A function receives the hidden count.', type: 'ReactNode | ((hidden: number) => ReactNode)' },
+    tooltipSide: { description: 'Which side tooltips open on.', type: "'top' | 'bottom'", default: "'top'" },
+  }}
+/>
+
+### AvatarStackItem
+
+<TypeTable
+  type={{
+    tooltip: { description: 'Any React node. Strings render as a label. Elements render on an interactive popover.', type: 'ReactNode' },
+    tooltipClassName: { description: 'Classes for the tooltip surface, merged last.', type: 'string' },
+  }}
+/>
+
+All other props are forwarded to the underlying `div`.

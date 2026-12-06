@@ -1,0 +1,137 @@
+---
+title: Floating Input
+description: A filled text field whose label floats up on focus and whose underline grows out from the centre. CSS only.
+---
+
+<ComponentPreview name="floating-input-demo" description="Click into a field: the label floats up and shrinks, and the line grows out from the middle." />
+
+## Installation
+
+<ComponentInstall name="floating-input" />
+
+## Usage
+
+```tsx
+import { FloatingInput } from '@/components/ui/floating-input';
+```
+
+```tsx
+<FloatingInput label="Email" type="email" name="email" />
+<FloatingInput label="Search" underline="start" />
+<FloatingInput label="Username" aria-invalid aria-describedby="username-error" />
+```
+
+It's a native `<input>` with a real `<label for>`, so forms, autofill, `required` and `react-hook-form`'s
+`register()` work as usual. There are no hooks beyond `useId`, and no `'use client'`.
+
+## Outlined
+
+`variant="outlined"` draws a border all round that thickens to 2px in the primary colour on focus. Its
+label can float inside the border like the filled one, or up onto the top border at the start or the end
+with `labelPosition`. `rounded` sets the corners on either variant, up to a pill.
+
+<ComponentPreview name="floating-input-outlined-demo" description="Focus the fields: border labels lift onto the line and cut a notch in it." />
+
+```tsx
+<FloatingInput variant="outlined" label="Name" />                               {/* inside */}
+<FloatingInput variant="outlined" labelPosition="border-start" label="Name" />
+<FloatingInput variant="outlined" labelPosition="border-end" label="Name" />
+<FloatingInput variant="outlined" labelPosition="border-start" rounded="full" label="Name" />
+<FloatingInput rounded="xl" label="Name" />                                     {/* filled, rounded */}
+```
+
+A label on the border gets a background that cuts a notch in the line. It's the page background by
+default; on a card, match it with `className="[--fi-notch:var(--color-card)]"`.
+
+The border is an inset `box-shadow`, so going from 1px to 2px never shifts the layout. Floating to the
+**end** needs no measuring: the label's `inset-inline-start` animates to `100%` and it translates back by
+`-100%` of its own width, so it slides across the top and stops flush with the far side.
+
+```css
+.field:focus-within label {
+  inset-inline-start: calc(100% - 1rem);
+  translate: -100% -28px;                    /* back by its own width, up onto the line */
+  background: var(--fi-notch);
+}
+```
+
+## How it works
+
+The field is a flat block with the label sitting inside it. Everything else is selectors on the field:
+
+```css
+.field {
+  position: relative;
+  background: var(--muted);
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 -1px 0 var(--muted-foreground);   /* the resting bottom edge */
+}
+
+.field label {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: 1rem;
+  pointer-events: none;
+  transition: translate 0.2s, font-size 0.2s, color 0.2s;
+}
+
+/* Float when focused, or when there's a value. */
+.field:focus-within label,
+.field:has(input:not(:placeholder-shown)) label {
+  translate: 0 -10px;
+  font-size: 12px;
+}
+.field:focus-within label { color: var(--primary); }
+
+/* The 2px line: scaled to nothing, then to full width on focus. */
+.field::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--primary);
+  scale: 0 1;
+  transform-origin: center;      /* grows from the middle. `left` makes it wipe instead. */
+  transition: scale 0.2s;
+}
+.field:focus-within::after { scale: 1 1; }
+```
+
+CSS has no "has a value" selector, but an input with a placeholder matches `:placeholder-shown` only
+while it's empty. So the input always gets one: a single space by default. If you pass a real
+`placeholder`, it's transparent until the label has floated out of its way.
+
+`aria-invalid` turns the line and label red, and `disabled` dims the field, both from the wrapper with
+`:has()`. Transitions are off under `prefers-reduced-motion`.
+
+## Props
+
+<TypeTable
+  type={{
+    label: { description: 'Text inside the field that floats up on focus or when filled.', type: 'ReactNode', required: true },
+    variant: {
+      description: '`filled`: a tinted block with a bottom line. `outlined`: a border all round.',
+      type: "'filled' | 'outlined'",
+      default: "'filled'",
+    },
+    rounded: {
+      description: 'Corner radius. Filled defaults to small top corners only; any value rounds every corner.',
+      type: "'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
+      default: "filled: top 'sm', outlined: 'md'",
+    },
+    labelPosition: {
+      description: 'Outlined only. Where the floated label goes: inside, or on the top border at the start or end.',
+      type: "'inside' | 'border-start' | 'border-end'",
+      default: "'inside'",
+    },
+    underline: {
+      description: 'Filled only. Focus line: grow out from the centre, or wipe in from the start.',
+      type: "'center' | 'start'",
+      default: "'center'",
+    },
+    className: { description: 'Classes for the field wrapper.', type: 'string' },
+    inputClassName: { description: 'Classes for the `<input>`.', type: 'string' },
+  }}
+/>
+
+All other props are forwarded to the `<input>`.
